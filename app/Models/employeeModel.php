@@ -9,16 +9,15 @@ class employeeModel extends Model
     protected $table = 'employees';
 
     protected $fillable = [
-
         'nama',
         'tanggal_lahir',
         'nip',
-        'direktorat',
-        'bidang',
+        'jabatan',
+        'status_pegawai',
+        'jenis_kelamin',
         'email',
         'password',
         'role_id',
-
     ];
 
     /*

@@ -2,105 +2,135 @@
 
 @section('title', 'Edit Employee')
 
-@section('page-script')
-@vite('resources/assets/js/form-basic-inputs.js')
-@endsection
-
 @section('content')
+<div class="container-xxl flex-grow-1 container-p-y">
 
-<div class="row g-6">
+    <div class="card">
+        <h5 class="card-header">Edit Employee</h5>
 
-    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="card-body">
 
-        <div class="card">
-            <h5 class="card-header">Edit Employee</h5>
+            {{-- Menampilkan pesan error validasi --}}
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <strong>Periksa kembali data yang kamu masukkan:</strong>
+                    <ul class="mb-0 mt-2">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-            <div class="card-body">
+            <form action="{{ route('employee.update', $data->id) }}" method="POST">
+                @csrf
+                @method('PUT')
 
-                <form action="{{ route('employee.update', $data->id) }}" method="POST">
-                    @csrf
-                    @method('PUT')
+                <div class="mb-4">
+                    <label for="nama" class="form-label">Nama</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="nama"
+                        name="nama"
+                        value="{{ old('nama', $data->nama) }}"
+                        placeholder="Nama pegawai"
+                        required
+                    >
+                </div>
 
-                    <div class="mb-4">
-                        <label class="form-label">Nama</label>
-                        <input 
-                            type="text"
-                            class="form-control"
-                            name="nama"
-                            value="{{ $data->nama }}"
-                            placeholder="Nama"
-                        />
-                    </div>
+                <div class="mb-4">
+                    <label for="tanggal_lahir" class="form-label">Tanggal Lahir</label>
+                    <input
+                        type="date"
+                        class="form-control"
+                        id="tanggal_lahir"
+                        name="tanggal_lahir"
+                        value="{{ old('tanggal_lahir', $data->tanggal_lahir ? \Carbon\Carbon::parse($data->tanggal_lahir)->format('Y-m-d') : '') }}"
+                    >
+                </div>
 
-                    <div class="mb-4">
-                        <label for="tanggal_lahir" class="form-label">Tanggal Lahir</label>
-                        <input
-                            type="date"
-                            class="form-control"
-                            id="tanggal_lahir"
-                            name="tanggal_lahir"
-                            value="{{ $data->tanggal_lahir }}"
-                        />
-                    </div>
+                <div class="mb-4">
+                    <label for="nip" class="form-label">NIP (Opsional)</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="nip"
+                        name="nip"
+                        value="{{ old('nip', $data->nip) }}"
+                        placeholder="NIP pegawai"
+                    >
+                </div>
 
-                    <div class="mb-4">
-                        <label class="form-label">NIP</label>
-                        <input 
-                            type="text"
-                            class="form-control"
-                            name="nip"
-                            value="{{ $data->nip }}"
-                            placeholder="NIP"
-                        />
-                    </div>
+                <div class="mb-4">
+                    <label for="jabatan" class="form-label">Jabatan</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="jabatan"
+                        name="jabatan"
+                        value="{{ old('jabatan', $data->jabatan) }}"
+                        placeholder="Jabatan pegawai"
+                        required
+                    >
+                </div>
 
-                    <div class="mb-4">
-                        <label class="form-label">Direktorat</label>
-                        <input 
-                            type="text"
-                            class="form-control"
-                            name="direktorat"
-                            value="{{ $data->direktorat }}"
-                            placeholder="Direktorat"
-                        />
-                    </div>
+                <div class="mb-4">
+                    <label for="status_pegawai" class="form-label">Status Pegawai</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="status_pegawai"
+                        name="status_pegawai"
+                        value="{{ old('status_pegawai', $data->status_pegawai) }}"
+                        placeholder="Status pegawai"
+                        required
+                    >
+                </div>
 
-                    <div class="mb-4">
-                        <label class="form-label">Bidang</label>
-                        <input 
-                            type="text"
-                            class="form-control"
-                            name="bidang"
-                            value="{{ $data->bidang }}"
-                            placeholder="Bidang"
-                        />
-                    </div>
+                <div class="mb-4">
+                    <label for="jenis_kelamin" class="form-label">Jenis Kelamin</label>
+                    <select
+                        class="form-select"
+                        id="jenis_kelamin"
+                        name="jenis_kelamin"
+                    >
+                        <option value="">-- Pilih Jenis Kelamin --</option>
 
-                    <div class="mb-4">
-                        <label class="form-label">Email</label>
-                        <input 
-                            type="email"
-                            class="form-control"
-                            name="email"
-                            value="{{ $data->email }}"
-                            placeholder="email@email.com"
-                        />
-                    </div>
-                    <button type="submit" class="btn btn-primary">
-                        Update
-                    </button>
+                        <option value="L"
+                            {{ old('jenis_kelamin', $data->jenis_kelamin) == 'L' ? 'selected' : '' }}>
+                            Laki-laki
+                        </option>
 
-                    <a href="{{ route('employee.index') }}" class="btn btn-secondary">
-                        Cancel
-                    </a>
+                        <option value="P"
+                            {{ old('jenis_kelamin', $data->jenis_kelamin) == 'P' ? 'selected' : '' }}>
+                            Perempuan
+                        </option>
+                    </select>
+                </div>
 
-                </form>
+                <div class="mb-4">
+                    <label for="email" class="form-label">Email (Opsional)</label>
+                    <input
+                        type="email"
+                        class="form-control"
+                        id="email"
+                        name="email"
+                        value="{{ old('email', $data->email) }}"
+                        placeholder="email@email.com"
+                    >
+                </div>
 
-            </div>
+                <button type="submit" class="btn btn-primary">
+                    Update
+                </button>
+
+                <a href="{{ route('employee.index') }}" class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
         </div>
-
     </div>
-
 </div>
-
 @endsection

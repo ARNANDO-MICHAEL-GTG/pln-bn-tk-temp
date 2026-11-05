@@ -19,30 +19,23 @@ class EmployeeController extends Controller
         return view('content.employee.create');
     }
 
-    
-public function store(Request $request)
-{
-    $request->validate([
-        'nama' => 'required|string|max:255',
-        'tanggal_lahir' => 'nullable|date|before_or_equal:today',
-        'nip' => 'required|string|max:255|unique:employees,nip',
-        'direktorat' => 'required|string|max:255',
-        'bidang' => 'required|string|max:255',
-        'email' => 'required|email|max:255|unique:employees,email',
-    ]);
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+            'tanggal_lahir' => 'nullable|date|before_or_equal:today',
+            'nip' => 'nullable|string|max:255|unique:employees,nip',
+            'jabatan' => 'required|string|max:255',
+            'status_pegawai' => 'required|string|max:255',
+            'jenis_kelamin' => 'nullable|string|max:10',
+            'email' => 'nullable|email|max:255|unique:employees,email',
+        ]);
 
-    employeeModel::create([
-        'nama' => $request->nama,
-        'tanggal_lahir' => $request->tanggal_lahir,
-        'nip' => $request->nip,
-        'direktorat' => $request->direktorat,
-        'bidang' => $request->bidang,
-        'email' => $request->email,
-    ]);
+        employeeModel::create($validated);
 
-    return redirect()->route('employee.index');
-}
-
+        return redirect()->route('employee.index')
+            ->with('success', 'Data pegawai berhasil ditambahkan.');
+    }
 
     public function edit($id)
     {
@@ -51,37 +44,31 @@ public function store(Request $request)
         return view('content.employee.edit', compact('data'));
     }
 
-    
-public function update(Request $request, $id)
-{
-    $data = employeeModel::findOrFail($id);
+    public function update(Request $request, $id)
+    {
+        $data = employeeModel::findOrFail($id);
 
-    $request->validate([
-        'nama' => 'required|string|max:255',
-        'tanggal_lahir' => 'nullable|date|before_or_equal:today',
-        'nip' => 'required|string|max:255|unique:employees,nip,' . $data->id,
-        'direktorat' => 'required|string|max:255',
-        'bidang' => 'required|string|max:255',
-        'email' => 'required|email|max:255|unique:employees,email,' . $data->id,
-    ]);
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+            'tanggal_lahir' => 'nullable|date|before_or_equal:today',
+            'nip' => 'nullable|string|max:255|unique:employees,nip,' . $data->id,
+            'jabatan' => 'required|string|max:255',
+            'status_pegawai' => 'required|string|max:255',
+            'jenis_kelamin' => 'nullable|string|max:10',
+            'email' => 'nullable|email|max:255|unique:employees,email,' . $data->id,
+        ]);
 
-    $data->update([
-        'nama' => $request->nama,
-        'tanggal_lahir' => $request->tanggal_lahir,
-        'nip' => $request->nip,
-        'direktorat' => $request->direktorat,
-        'bidang' => $request->bidang,
-        'email' => $request->email,
-    ]);
+        $data->update($validated);
 
-    return redirect()->route('employee.index');
-}
-
+        return redirect()->route('employee.index')
+            ->with('success', 'Data pegawai berhasil diperbarui.');
+    }
 
     public function destroy($id)
     {
         employeeModel::destroy($id);
 
-        return redirect()->route('employee.index');
+        return redirect()->route('employee.index')
+            ->with('success', 'Data pegawai berhasil dihapus.');
     }
 }

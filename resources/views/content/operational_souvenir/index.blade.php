@@ -17,6 +17,109 @@
 
     </div>
 
+{{-- FILTER --}}
+<div class="card-body border-top">
+
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('operationalsouvenir.index') }}"
+        method="GET"
+        class="row g-3 align-items-end">
+
+        {{-- TANGGAL MULAI --}}
+        <div class="col-md-3">
+            <label for="tanggal_mulai" class="form-label">
+                Tanggal Mulai
+            </label>
+
+            <input type="date"
+                name="tanggal_mulai"
+                id="tanggal_mulai"
+                class="form-control"
+                value="{{ request('tanggal_mulai') }}">
+        </div>
+
+        {{-- TANGGAL SELESAI --}}
+        <div class="col-md-3">
+            <label for="tanggal_selesai" class="form-label">
+                Tanggal Selesai
+            </label>
+
+            <input type="date"
+                name="tanggal_selesai"
+                id="tanggal_selesai"
+                class="form-control"
+                value="{{ request('tanggal_selesai') }}">
+        </div>
+
+        {{-- PEMOHON --}}
+        <div class="col-md-3">
+            <label for="employee_id" class="form-label">
+                Pemohon
+            </label>
+
+            <select name="employee_id"
+                id="employee_id"
+                class="form-select">
+
+                <option value="">Semua Pemohon</option>
+
+                @foreach ($employees as $employee)
+                    <option value="{{ $employee->id }}"
+                        {{ request('employee_id') == $employee->id ? 'selected' : '' }}>
+                        {{ $employee->nama }}
+                    </option>
+                @endforeach
+
+            </select>
+        </div>
+
+        {{-- NAMA SOUVENIR --}}
+        <div class="col-md-3">
+            <label for="souvenir_id" class="form-label">
+                Nama Souvenir
+            </label>
+
+            <select name="souvenir_id"
+                id="souvenir_id"
+                class="form-select">
+
+                <option value="">Semua Souvenir</option>
+
+                @foreach ($souvenirs as $souvenir)
+                    <option value="{{ $souvenir->id }}"
+                        {{ request('souvenir_id') == $souvenir->id ? 'selected' : '' }}>
+                        {{ $souvenir->nama_souvenir }}
+                    </option>
+                @endforeach
+
+            </select>
+        </div>
+
+        {{-- TOMBOL --}}
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">
+                Filter
+            </button>
+
+            <a href="{{ route('operationalsouvenir.index') }}"
+                class="btn btn-secondary">
+                Reset
+            </a>
+        </div>
+
+    </form>
+</div>
+
+
     <div class="table-responsive text-nowrap">
 
         <table class="table table-bordered">

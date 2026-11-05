@@ -4,6 +4,8 @@
 
 'use strict';
 
+import ApexCharts from 'apexcharts';
+
 document.addEventListener('DOMContentLoaded', function (e) {
   let cardColor, headingColor, legendColor, labelColor, shadeColor, borderColor, fontFamily;
   cardColor = config.colors.cardColor;
@@ -859,5 +861,104 @@ document.addEventListener('DOMContentLoaded', function (e) {
   if (typeof weeklyExpensesEl !== undefined && weeklyExpensesEl !== null) {
     const weeklyExpenses = new ApexCharts(weeklyExpensesEl, weeklyExpensesConfig);
     weeklyExpenses.render();
+  }
+
+  // Employee Gender Donut Chart
+  // --------------------------------------------------------------------
+  const employeeGenderChartEl = document.querySelector('#employeeGenderChart');
+
+  if (employeeGenderChartEl) {
+    const totalLakiLaki = Number(employeeGenderChartEl.dataset.lakiLaki) || 0;
+    const totalPerempuan = Number(employeeGenderChartEl.dataset.perempuan) || 0;
+    const totalEmployee = totalLakiLaki + totalPerempuan;
+
+    const employeeGenderChartConfig = {
+      series: [totalLakiLaki, totalPerempuan],
+
+      labels: ['Laki-laki', 'Perempuan'],
+
+      chart: {
+        type: 'donut',
+        height: 280,
+        toolbar: {
+          show: false
+        }
+      },
+
+      colors: [config.colors.primary, '#D66AA8'],
+
+      stroke: {
+        width: 4,
+        colors: [cardColor]
+      },
+
+      dataLabels: {
+        enabled: false
+      },
+
+      legend: {
+        show: false
+      },
+
+      plotOptions: {
+        pie: {
+          donut: {
+            size: '72%',
+            labels: {
+              show: true,
+
+              name: {
+                show: true,
+                fontSize: '14px',
+                fontFamily: fontFamily,
+                color: legendColor,
+                offsetY: 20
+              },
+
+              value: {
+                show: true,
+                fontSize: '24px',
+                fontFamily: fontFamily,
+                fontWeight: 600,
+                color: headingColor,
+                offsetY: -15,
+                formatter: function (val) {
+                  return Math.round(val);
+                }
+              },
+
+              total: {
+                show: true,
+                label: 'Total Pegawai',
+                fontSize: '13px',
+                fontFamily: fontFamily,
+                color: legendColor,
+                formatter: function () {
+                  return totalEmployee;
+                }
+              }
+            }
+          }
+        }
+      },
+
+      responsive: [
+        {
+          breakpoint: 576,
+          options: {
+            chart: {
+              height: 250
+            }
+          }
+        }
+      ]
+    };
+
+    const employeeGenderChart = new ApexCharts(
+      employeeGenderChartEl,
+      employeeGenderChartConfig
+    );
+
+    employeeGenderChart.render();
   }
 });

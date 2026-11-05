@@ -14,11 +14,25 @@ class Analytics extends Controller
     {
         $today = Carbon::today();
 
+        $totalEmployee = employeeModel::count();
+
+        $totalLakiLaki = employeeModel::where('jenis_kelamin', 'L')->count();
+
+        $totalPerempuan = employeeModel::where('jenis_kelamin', 'P')->count();
+
+        $distribusiStatusPegawai = employeeModel::select('status_pegawai')
+            ->selectRaw('COUNT(*) as total')
+            ->groupBy('status_pegawai')
+            ->orderBy('status_pegawai')
+            ->get();
+
         $totalJenisSouvenir = ListSouvenirModel::count();
 
         $totalStokSouvenir = (int) ListSouvenirModel::sum('sisa');
 
         $totalSouvenirHabis = ListSouvenirModel::where('sisa', '<=', 0)->count();
+
+        $totalSouvenirTersedia = ListSouvenirModel::where('sisa', '>', 0)->count();
 
         $totalContentPlan = ContentPlanModel::count();
 
@@ -55,9 +69,14 @@ class Analytics extends Controller
     'content.dashboard.dashboards-analytics',
     compact(
         'upcomingBirthdays',
+        'totalEmployee',
+        'totalLakiLaki',
+        'totalPerempuan',
+        'distribusiStatusPegawai',
         'totalJenisSouvenir',
         'totalStokSouvenir',
         'totalSouvenirHabis',
+        'totalSouvenirTersedia',
         'totalContentPlan',
         'totalDraft',
         'totalReview',

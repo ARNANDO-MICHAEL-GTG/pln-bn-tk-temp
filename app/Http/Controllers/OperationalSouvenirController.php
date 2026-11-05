@@ -9,18 +9,56 @@ use Illuminate\Http\Request;
 
 class OperationalSouvenirController extends Controller
 {
-    public function index()
-    {
-        $data = OperationalSouvenirModel::with([
-            'employee',
-            'souvenir',
-        ])->get();
+  
+public function index(Request $request)
+{
+    // Validasi filter
+    $request->validate([
+        'tanggal_mulai' => 'nullable|date',
+        'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
+        'employee_id' => 'nullable|exists:employees,id',
+        'souvenir_id' => 'nullable|exists:list_souvenirs,id',
+    ]);
 
-        return view(
-            'content.operational_souvenir.index',
-            compact('data')
-        );
-    }
+    // Query data operasional souvenir
+    $query = OperationalSouvenirModel::with([
+        'employee',
+        'souvenir',
+    ]);
+
+    // Filter tanggal mulai
+    $query->when($request->tanggal_mulai, function ($query, $tanggal) {
+        $query->whereDate('tanggal', '>=', $tanggal);
+    });
+
+    // Filter tanggal selesai
+    $query->when($request->tanggal_selesai, function ($query, $tanggal) {
+        $query->whereDate('tanggal', '<=', $tanggal);
+    });
+
+    // Filter pemohon
+    $query->when($request->employee_id, function ($query, $employeeId) {
+        $query->where('employee_id', $employeeId);
+    });
+
+    // Filter nama souvenir
+    $query->when($request->souvenir_id, function ($query, $souvenirId) {
+        $query->where('souvenir_id', $souvenirId);
+    });
+
+    // Ambil data terbaru
+    $data = $query->orderByDesc('tanggal')->get();
+
+    // Data untuk pilihan filter
+    $employees = employeeModel::orderBy('nama')->get();
+    $souvenirs = ListSouvenirModel::orderBy('nama_souvenir')->get();
+
+    return view(
+        'content.operational_souvenir.index',
+        compact('data', 'employees', 'souvenirs')
+    );
+}
+
 
     public function create()
     {
