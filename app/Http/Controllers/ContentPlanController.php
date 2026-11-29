@@ -9,10 +9,21 @@ class ContentPlanController extends Controller
 {
     public function index(Request $request)
     {
-        // Validasi filter tanggal
+        // Validasi filter Content Plan
         $request->validate([
-            'tanggal_mulai' => 'nullable|date',
-            'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
+            'tanggal_mulai' => ['nullable', 'date'],
+            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
+            'status' => ['nullable', 'in:Draft,Review,Approved,Published'],
+            'jenis_konten' => ['nullable', 'in:Single,Carousel'],
+            'judul_konten' => ['nullable', 'string', 'max:255'],
+        ], [
+            'tanggal_mulai.date' => 'Tanggal mulai harus berupa tanggal yang valid.',
+            'tanggal_selesai.date' => 'Tanggal selesai harus berupa tanggal yang valid.',
+            'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.',
+            'status.in' => 'Status yang dipilih tidak valid.',
+            'jenis_konten.in' => 'Jenis konten yang dipilih tidak valid.',
+            'judul_konten.string' => 'Pencarian judul harus berupa teks.',
+            'judul_konten.max' => 'Pencarian judul maksimal 255 karakter.',
         ]);
 
         // Membuat query dasar untuk mengambil data Content Plan
@@ -30,7 +41,7 @@ class ContentPlanController extends Controller
 
         // Filter berdasarkan judul konten
         if ($request->judul_konten) {
-            $query->where('judul_konten', 'like', '%'.$request->judul_konten.'%');
+            $query->where('judul_konten', 'like', '%' . $request->judul_konten . '%');
         }
 
         // Filter berdasarkan tanggal mulai
@@ -76,20 +87,22 @@ class ContentPlanController extends Controller
             ->with('success', 'Content Plan berhasil ditambahkan.');
     }
 
+
     private function contentPlanRules(): array
     {
         return [
-            'tanggal_upload' => 'required|date',
-            'time_upload' => 'required',
-            'jenis_konten' => 'required|in:Single,Carousel',
-            'judul_konten' => 'required|string',
-            'brief' => 'required|string',
-            'link_draft' => 'required|url',
-            'caption' => 'nullable|string',
-            'feedback' => 'required|string',
-            'status' => 'required|in:Draft,Review,Approved,Published',
+            'tanggal_upload' => ['required', 'date'],
+            'time_upload' => ['required', 'date_format:H:i'],
+            'jenis_konten' => ['required', 'in:Single,Carousel'],
+            'judul_konten' => ['required', 'string', 'max:255'],
+            'brief' => ['required', 'string', 'max:5000'],
+            'link_draft' => ['required', 'url', 'max:255'],
+            'caption' => ['nullable', 'string', 'max:5000'],
+            'feedback' => ['required', 'string', 'max:5000'],
+            'status' => ['required', 'in:Draft,Review,Approved,Published'],
         ];
     }
+
 
     public function edit($id)
     {
@@ -121,8 +134,12 @@ class ContentPlanController extends Controller
 
     public function destroy($id)
     {
-        ContentPlanModel::destroy($id);
+        $data = ContentPlanModel::findOrFail($id);
 
-        return redirect()->route('content_plan.index');
+        $data->delete();
+
+        return redirect()
+            ->route('content_plan.index')
+            ->with('success', 'Data Content Plan berhasil dihapus.');
     }
 }

@@ -1,0 +1,625 @@
+/**
+ * Dashboard Analytics - PLN BBN
+ * Seluruh selector dilingkupi oleh .dash agar tidak memengaruhi halaman lain
+ * maupun styling global Sneat. Warna, tipografi, dan ukuran chart dipusatkan
+ * pada variabel di bawah ini; JavaScript chart membaca variabel yang sama.
+ */
+
+.dash {
+  /* Warna */
+  --dash-primary: #1f5fa8;
+  --dash-primary-dark: #174a85;
+  --dash-primary-soft: #eaf1fa;
+  --dash-primary-muted: #5b8fc9; /* irisan donut kedua; kontras 3,4:1 terhadap putih */
+  --dash-ink: #1e2a3b;
+  --dash-muted: #5f6b7c; /* kontras 5,4:1 terhadap putih */
+  --dash-line: #e4e9f0;
+  --dash-surface: #ffffff;
+  --dash-subtle: #f6f8fb;
+
+  --dash-success: #2e9e6b;
+  --dash-success-soft: #e6f5ee;
+  --dash-success-text: #1f7a52;
+  --dash-warning: #e0a100;
+  --dash-warning-soft: #fff4dc;
+  --dash-warning-text: #8f5f00;
+  --dash-danger: #d64545;
+  --dash-danger-soft: #fdecec;
+  --dash-danger-text: #b03030;
+  --dash-info: #2b7fc1;
+  --dash-info-soft: #e3f1fb;
+  --dash-info-text: #1b5f99;
+  --dash-neutral: #8a97a8;
+  --dash-neutral-soft: #eef1f5;
+  --dash-neutral-text: #4f5b6b;
+
+  /* Palet status Content Plan (acuan tunggal untuk chart dan badge):
+     Draft netral, Review kuning, Approved biru, Published hijau */
+  --dash-status-draft: var(--dash-neutral);
+  --dash-status-review: var(--dash-warning);
+  --dash-status-approved: var(--dash-info);
+  --dash-status-published: var(--dash-success);
+
+  /* Skala tipografi */
+  --dash-fs-title: 1.5rem;
+  --dash-fs-card-title: 1rem;
+  --dash-fs-body: 0.875rem;
+  --dash-fs-meta: 0.8125rem;
+  --dash-fs-kpi: 2.25rem;
+
+  /* Ukuran chart (dibaca juga oleh JavaScript) */
+  --dash-donut-height: 210px;
+  --dash-donut-height-sm: 190px;
+  --dash-bar-row: 52px;
+}
+
+.dash [class*='col-'] {
+  min-width: 0;
+}
+
+/* Header ------------------------------------------------------------- */
+.dash .dash-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.dash .dash-title {
+  margin: 0;
+  font-size: var(--dash-fs-title);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--dash-ink);
+}
+
+.dash .dash-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: var(--dash-fs-body);
+  color: var(--dash-muted);
+}
+
+.dash .dash-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  font-size: var(--dash-fs-body);
+  font-weight: 500;
+  color: var(--dash-ink);
+  background: var(--dash-surface);
+  border: 1px solid var(--dash-line);
+  border-radius: 0.5rem;
+}
+
+.dash .dash-date i {
+  color: var(--dash-primary);
+  font-size: 1.1rem;
+}
+
+/* Card ---------------------------------------------------------------- */
+.dash .dash-card {
+  height: 100%;
+  background: var(--dash-surface);
+  border: 1px solid var(--dash-line);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.dash .dash-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 1.125rem 1.25rem;
+  border-bottom: 1px solid var(--dash-line);
+}
+
+.dash .dash-card__title {
+  margin: 0;
+  font-size: var(--dash-fs-card-title);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--dash-ink);
+}
+
+.dash .dash-card__desc {
+  margin: 0.125rem 0 0;
+  font-size: var(--dash-fs-meta);
+  color: var(--dash-muted);
+}
+
+.dash .dash-card__body {
+  flex: 1 1 auto;
+  padding: 1.25rem;
+}
+
+/* Isi card ditempatkan di tengah secara vertikal agar card yang sedikit lebih
+   tinggi (karena card di sebelahnya) tidak menyisakan ruang kosong di bawah. */
+.dash .dash-card__body--center {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* KPI ----------------------------------------------------------------- */
+.dash .dash-kpi {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dash .dash-kpi:hover {
+  border-color: var(--dash-primary-muted);
+  box-shadow: 0 2px 8px rgba(31, 95, 168, 0.08);
+}
+
+.dash .dash-kpi__body {
+  flex: 1 1 auto;
+  padding: 1.25rem 1.25rem 1rem;
+}
+
+.dash .dash-kpi__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dash .dash-kpi__label {
+  margin: 0;
+  font-size: var(--dash-fs-body);
+  font-weight: 500;
+  color: var(--dash-muted);
+}
+
+.dash .dash-kpi__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--dash-primary);
+  background: var(--dash-primary-soft);
+  border-radius: 0.5rem;
+}
+
+.dash .dash-kpi__icon i {
+  font-size: 1.25rem;
+}
+
+.dash .dash-kpi__value {
+  margin: 0.5rem 0 0;
+  font-size: var(--dash-fs-kpi);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--dash-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dash .dash-kpi__unit {
+  margin-left: 0.375rem;
+  font-size: var(--dash-fs-body);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--dash-muted);
+}
+
+/* Baris informasi pendukung: tinggi minimum sama di keempat KPI */
+.dash .dash-kpi__support {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.25rem 1rem;
+  min-height: 2.25rem;
+  margin-top: 0.75rem;
+  font-size: var(--dash-fs-body);
+  color: var(--dash-muted);
+}
+
+.dash .dash-kpi__support--stack {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0.375rem;
+}
+
+.dash .dash-kpi__stat {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.dash .dash-kpi__stat strong {
+  margin-left: 0.375rem;
+  font-weight: 600;
+  color: var(--dash-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dash .dash-meter {
+  width: 100%;
+  height: 0.375rem;
+  overflow: hidden;
+  background: var(--dash-neutral-soft);
+  border-radius: 999px;
+}
+
+.dash .dash-meter__bar {
+  display: block;
+  height: 100%;
+  background: var(--dash-primary);
+  border-radius: inherit;
+}
+
+/* Tautan footer KPI: seluruh baris dapat ditekan (nyaman untuk layar sentuh) */
+.dash .dash-kpi__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.25rem;
+  font-size: var(--dash-fs-body);
+  font-weight: 500;
+  color: var(--dash-primary);
+  text-decoration: none;
+  border-top: 1px solid var(--dash-line);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dash .dash-kpi__footer i {
+  font-size: 1.125rem;
+}
+
+.dash .dash-kpi__footer:hover,
+.dash .dash-kpi__footer:focus-visible {
+  color: var(--dash-primary-dark);
+  background: var(--dash-subtle);
+}
+
+.dash .dash-kpi__footer:focus-visible {
+  outline: 2px solid var(--dash-primary);
+  outline-offset: -2px;
+}
+
+/* Link ---------------------------------------------------------------- */
+.dash .dash-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--dash-fs-body);
+  font-weight: 500;
+  color: var(--dash-primary);
+  text-decoration: none;
+}
+
+.dash .dash-link:hover,
+.dash .dash-link:focus-visible {
+  color: var(--dash-primary-dark);
+  text-decoration: underline;
+}
+
+.dash .dash-link:focus-visible,
+.dash .dash-table a:focus-visible {
+  outline: 2px solid var(--dash-primary);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+/* Badge --------------------------------------------------------------- */
+.dash .dash-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+.dash .dash-badge--primary {
+  color: var(--dash-primary-dark);
+  background: var(--dash-primary-soft);
+}
+.dash .dash-badge--success {
+  color: var(--dash-success-text);
+  background: var(--dash-success-soft);
+}
+.dash .dash-badge--warning {
+  color: var(--dash-warning-text);
+  background: var(--dash-warning-soft);
+}
+.dash .dash-badge--danger {
+  color: var(--dash-danger-text);
+  background: var(--dash-danger-soft);
+}
+.dash .dash-badge--info {
+  color: var(--dash-info-text);
+  background: var(--dash-info-soft);
+}
+.dash .dash-badge--neutral {
+  color: var(--dash-neutral-text);
+  background: var(--dash-neutral-soft);
+}
+
+/* Titik warna & rincian ----------------------------------------------- */
+.dash .dash-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+}
+
+.dash .dash-dot--primary {
+  background: var(--dash-primary);
+}
+.dash .dash-dot--soft {
+  background: var(--dash-primary-muted);
+}
+.dash .dash-dot--success {
+  background: var(--dash-success);
+}
+.dash .dash-dot--danger {
+  background: var(--dash-danger);
+}
+.dash .dash-dot--draft {
+  background: var(--dash-status-draft);
+}
+
+.dash .dash-dot--review {
+  background: var(--dash-status-review);
+}
+
+.dash .dash-dot--approved {
+  background: var(--dash-status-approved);
+}
+
+.dash .dash-dot--published {
+  background: var(--dash-status-published);
+}
+
+.dash .dash-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash .dash-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--dash-line);
+  font-size: var(--dash-fs-body);
+  color: var(--dash-muted);
+}
+
+.dash .dash-rows li:last-child {
+  border-bottom: 0;
+}
+
+.dash .dash-rows strong {
+  font-weight: 600;
+  color: var(--dash-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Split: chart di kiri, rincian di kanan; otomatis menumpuk bila sempit
+   (tanpa bergantung pada breakpoint viewport). */
+.dash .dash-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.dash .dash-split__chart {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.dash .dash-split__info {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+
+/* Chart --------------------------------------------------------------- */
+.dash .dash-chart {
+  width: 100%;
+  min-height: 1px;
+}
+
+.dash .dash-chart--donut {
+  min-height: var(--dash-donut-height);
+}
+
+.dash .dash-chart .apexcharts-tooltip {
+  border: 1px solid var(--dash-line);
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.1);
+}
+
+/* Tabel --------------------------------------------------------------- */
+.dash .dash-table {
+  width: 100%;
+  margin: 0;
+  font-size: var(--dash-fs-body);
+  border-collapse: collapse;
+}
+
+.dash .dash-table th {
+  padding: 0.75rem 1.25rem;
+  font-size: var(--dash-fs-meta);
+  font-weight: 600;
+  text-align: left;
+  color: var(--dash-muted);
+  background: var(--dash-subtle);
+  border-bottom: 1px solid var(--dash-line);
+}
+
+.dash .dash-table td {
+  padding: 0.875rem 1.25rem;
+  color: var(--dash-ink);
+  vertical-align: middle;
+  border-bottom: 1px solid var(--dash-line);
+  overflow-wrap: anywhere;
+}
+
+.dash .dash-table td:first-child {
+  min-width: 9rem;
+}
+
+.dash .dash-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.dash .dash-table tbody tr:hover {
+  background: var(--dash-subtle);
+}
+
+.dash .dash-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dash .dash-table__muted {
+  color: var(--dash-muted);
+  white-space: nowrap;
+}
+
+/* Daftar orang (ulang tahun) ----------------------------------------- */
+.dash .dash-people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash .dash-people li {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--dash-line);
+  transition: background-color 0.15s ease;
+}
+
+.dash .dash-people li:hover {
+  background: var(--dash-subtle);
+}
+
+.dash .dash-people li:last-child {
+  border-bottom: 0;
+}
+
+.dash .dash-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--dash-primary-dark);
+  background: var(--dash-primary-soft);
+  border-radius: 50%;
+}
+
+.dash .dash-person {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dash .dash-person__name {
+  margin: 0;
+  font-size: var(--dash-fs-body);
+  font-weight: 600;
+  color: var(--dash-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash .dash-person__meta {
+  margin: 0.125rem 0 0;
+  font-size: var(--dash-fs-meta);
+  color: var(--dash-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Kondisi kosong ------------------------------------------------------ */
+.dash .dash-empty {
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+  color: var(--dash-muted);
+}
+
+.dash .dash-empty i {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 2rem;
+  color: var(--dash-primary-muted);
+}
+
+.dash .dash-empty p {
+  margin: 0;
+  font-size: var(--dash-fs-body);
+}
+
+/* Responsif ----------------------------------------------------------- */
+@media (max-width: 767.98px) {
+  .dash .dash-header {
+    margin-bottom: 1.25rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .dash {
+    --dash-fs-title: 1.25rem;
+    --dash-fs-kpi: 2rem;
+  }
+
+  .dash .dash-kpi__body {
+    padding: 1rem 1rem 0.875rem;
+  }
+
+  .dash .dash-kpi__footer {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .dash .dash-card__header,
+  .dash .dash-card__body {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .dash .dash-table th,
+  .dash .dash-table td,
+  .dash .dash-people li {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .dash .dash-chart--donut {
+    min-height: var(--dash-donut-height-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash .dash-kpi,
+  .dash .dash-kpi__footer,
+  .dash .dash-table tbody tr,
+  .dash .dash-people li {
+    transition: none;
+  }
+}

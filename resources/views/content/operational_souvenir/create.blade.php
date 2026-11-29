@@ -4,108 +4,121 @@
 
 @section('content')
 
-<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="container-xxl flex-grow-1 container-p-y">
 
-    <div class="card">
+        <div class="card">
 
-        <div class="card-header">
-            <h4>Create Operational Souvenir</h4>
-        </div>
+            <div class="card-header">
+                <h4>Create Operational Souvenir</h4>
+            </div>
 
-        <div class="card-body">
+            <div class="card-body">
 
-            <form action="{{ route('operationalsouvenir.store') }}" method="POST">
-                @csrf
+                {{-- Pesan error validasi --}}
+                @if ($errors->any())
+                    <div class="alert alert-danger">
+                        <strong>Terjadi kesalahan!</strong>
+                        <ul class="mb-0 mt-2">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-                <div class="mb-3">
-                    <label class="form-label">Tanggal</label>
+                <form action="{{ route('operationalsouvenir.store') }}" method="POST">
+                    @csrf
 
-                    <input 
-                        type="date"
-                        name="tanggal"
-                        class="form-control"
-                    >
-                </div>
+                    {{-- Tanggal --}}
+                    <div class="mb-3">
+                        <label class="form-label">Tanggal</label>
 
-                <div class="mb-3">
-                    <label class="form-label">Pemohon</label>
+                        <input type="date" name="tanggal" class="form-control @error('tanggal') is-invalid @enderror"
+                            value="{{ old('tanggal') }}" required>
 
-                    <select name="employee_id" class="form-control">
+                        @error('tanggal')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                        <option value="">
-                            -- Pilih Pemohon --
-                        </option>
+                    {{-- Pemohon --}}
+                    <div class="mb-3">
+                        <label class="form-label">Pemohon</label>
 
-                        @foreach($employees as $employee)
+                        <select name="employee_id" class="form-control @error('employee_id') is-invalid @enderror" required>
+                            <option value="">-- Pilih Pemohon --</option>
 
-                            <option value="{{ $employee->id }}">
-                                {{ $employee->nama }}
-                            </option>
+                            @foreach($employees as $employee)
+                                <option value="{{ $employee->id }}" {{ old('employee_id') == $employee->id ? 'selected' : '' }}>
+                                    {{ $employee->nama }}
+                                </option>
+                            @endforeach
+                        </select>
 
-                        @endforeach
+                        @error('employee_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                    </select>
-                </div>
+                    {{-- Keperluan --}}
+                    <div class="mb-3">
+                        <label class="form-label">Keperluan</label>
 
-                <div class="mb-3">
-                    <label class="form-label">Keperluan</label>
+                        <textarea name="keperluan" class="form-control @error('keperluan') is-invalid @enderror" rows="3"
+                            placeholder="Masukkan keperluan penggunaan souvenir" required>{{ old('keperluan') }}</textarea>
 
-                    <textarea 
-                        name="keperluan"
-                        class="form-control"
-                        rows="3"
-                        placeholder="Masukkan keperluan penggunaan souvenir"
-                    ></textarea>
-                </div>
+                        @error('keperluan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Souvenir</label>
+                    {{-- Souvenir --}}
+                    <div class="mb-3">
+                        <label class="form-label">Souvenir</label>
 
-                    <select name="souvenir_id" class="form-control">
+                        <select name="souvenir_id" class="form-control @error('souvenir_id') is-invalid @enderror" required>
+                            <option value="">-- Pilih Souvenir --</option>
 
-                        <option value="">
-                            -- Pilih Souvenir --
-                        </option>
+                            @foreach($souvenirs as $souvenir)
+                                <option value="{{ $souvenir->id }}" {{ old('souvenir_id') == $souvenir->id ? 'selected' : '' }}>
+                                    {{ $souvenir->nama_souvenir }}
+                                    (Sisa: {{ $souvenir->sisa }})
+                                </option>
+                            @endforeach
+                        </select>
 
-                        @foreach($souvenirs as $souvenir)
+                        @error('souvenir_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                            <option value="{{ $souvenir->id }}">
-                                {{ $souvenir->nama_souvenir }}
-                                (Sisa: {{ $souvenir->sisa }})
-                            </option>
+                    {{-- Jumlah --}}
+                    <div class="mb-3">
+                        <label class="form-label">Jumlah</label>
 
-                        @endforeach
+                        <input type="number" name="jumlah" min="1" step="1"
+                            class="form-control @error('jumlah') is-invalid @enderror"
+                            placeholder="Masukkan jumlah souvenir" value="{{ old('jumlah') }}" required>
 
-                    </select>
-                </div>
+                        @error('jumlah')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Jumlah</label>
+                    <button type="submit" class="btn btn-primary">
+                        Save
+                    </button>
 
-                    <input 
-                        type="number"
-                        name="jumlah"
-                        class="form-control"
-                        placeholder="Masukkan jumlah souvenir"
-                    >
-                </div>
+                    <a href="{{ route('operationalsouvenir.index') }}" class="btn btn-secondary">
+                        Cancel
+                    </a>
 
-                <button type="submit"
-                    class="btn btn-primary">
-                    Save
-                </button>
+                </form>
 
-                <a href="{{ route('operationalsouvenir.index') }}"
-                    class="btn btn-secondary">
-                    Cancel
-                </a>
-
-            </form>
+            </div>
 
         </div>
 
     </div>
-
-</div>
 
 @endsection

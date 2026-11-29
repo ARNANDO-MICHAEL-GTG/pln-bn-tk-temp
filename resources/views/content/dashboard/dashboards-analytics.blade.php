@@ -2,679 +2,501 @@
 
 @section('title', 'Dashboard - PLN Batubara Niaga')
 
-@section('content')
-
-<div class="container-xxl flex-grow-1 container-p-y">
-
-    {{-- HEADER DASHBOARD --}}
-    <div class="card border-0 shadow-sm mb-6"
-         style="background: linear-gradient(110deg, #142D4E, #24558A);">
-        <div class="card-body p-5">
-            <div class="row align-items-center">
-                <div class="col-md-8">
-                    <span class="badge bg-white text-primary mb-3">
-                        INTERNAL DASHBOARD
-                    </span>
-
-                    <h3 class="text-white mb-2">
-                        Dashboard Monitoring
-                    </h3>
-
-                    <p class="text-white mb-0 opacity-75">
-                        PLN Batubara Niaga
-                        <br>
-                        Ringkasan informasi pegawai, persediaan souvenir,
-                        dan pengelolaan content plan.
-                    </p>
-                </div>
-
-                <div class="col-md-4 text-md-end mt-4 mt-md-0">
-                    <div class="text-white opacity-75 mb-1">
-                        Hari ini
-                    </div>
-
-                    <h5 class="text-white mb-0">
-                        {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
-                    </h5>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    
-{{-- KPI EMPLOYEE --}}
-<div class="row g-4 mb-5">
-
-    <div class="col-12 col-md-6 col-xl-3">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-
-                <div class="d-flex justify-content-between align-items-start">
-
-                    <div>
-                        <p class="text-body-secondary mb-2">
-                            Total Employee
-                        </p>
-
-                        <h3 class="mb-1">
-                            {{ number_format($totalEmployee, 0, ',', '.') }}
-                        </h3>
-
-                        <small class="text-body-secondary">
-                            Seluruh data pegawai
-                        </small>
-                    </div>
-
-                    <div class="avatar">
-                        <span class="avatar-initial rounded bg-label-primary">
-                            <i class="bx bx-group fs-3"></i>
-                        </span>
-                    </div>
-
-                </div>
-
-                <div class="mt-3">
-                    <a href="{{ route('employee.index') }}"
-                       class="btn btn-sm btn-outline-primary">
-                        Lihat Employee
-                        <i class="bx bx-right-arrow-alt ms-1"></i>
-                    </a>
-                </div>
-
-            </div>
-        </div>
-    </div>
-
-</div>
-
-
-{{-- EMPLOYEE OVERVIEW --}}
-<div class="card border-0 shadow-sm mb-5">
-
-    <div class="card-header">
-        <h5 class="mb-1">Employee Overview</h5>
-        <small class="text-body-secondary">
-            Komposisi dan distribusi pegawai PLN Batubara Niaga
-        </small>
-    </div>
-
-    <div class="card-body">
-
-        <div class="row g-4">
-
-           {{-- KOMPOSISI JENIS KELAMIN --}}
-            <div class="col-12 col-lg-6">
-
-            <h6 class="mb-3">Komposisi Jenis Kelamin</h6>
-
-            <div
-                id="employeeGenderChart"
-                data-laki-laki="{{ $totalLakiLaki }}"
-                data-perempuan="{{ $totalPerempuan }}"
-            ></div>
-
-            <div class="d-flex justify-content-center gap-4 mt-3">
-                <div>
-                     <span class="badge me-1" style="background-color: #696CFF;"> </span>
-                    Laki-laki: <strong>{{ $totalLakiLaki }}</strong>
-                </div>
-
-                <div>
-                    <span class="badge me-1" style="background-color: #D66AA8;"> </span>
-                    Perempuan: <strong>{{ $totalPerempuan }}</strong>
-                </div>
-            </div>
-</div>
-
-
-            {{-- DISTRIBUSI STATUS PEGAWAI --}}
-            <div class="col-12 col-lg-6">
-
-                <h6 class="mb-4">Distribusi Status Pegawai</h6>
-
-                @forelse ($distribusiStatusPegawai as $status)
-
-                    @php
-                        $persentaseStatus = $totalEmployee > 0
-                            ? ($status->total / $totalEmployee) * 100
-                            : 0;
-                    @endphp
-
-                    <div class="mb-4">
-
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>{{ $status->status_pegawai ?: 'Belum diisi' }}</span>
-
-                            <strong>
-                                {{ $status->total }} Pegawai
-                            </strong>
-                        </div>
-
-                        <div class="progress" style="height: 12px;">
-                            <div
-                                class="progress-bar bg-success"
-                                role="progressbar"
-                                style="width: {{ $persentaseStatus }}%">
-                            </div>
-                        </div>
-
-                        <small class="text-body-secondary">
-                            {{ number_format($persentaseStatus, 1) }}%
-                        </small>
-
-                    </div>
-
-                @empty
-
-                    <p class="text-body-secondary">
-                        Belum ada data status pegawai.
-                    </p>
-
-                @endforelse
-
-            </div>
-
-        </div>
-
-    </div>
-</div>
-    
-{{-- SOUVENIR INVENTORY MONITORING --}}
-<div class="card border-0 shadow-sm mb-5">
-
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <div>
-            <h5 class="mb-1">Souvenir Inventory Monitoring</h5>
-            <small class="text-body-secondary">
-                Monitoring kondisi persediaan souvenir
-            </small>
-        </div>
-
-        <a href="{{ route('list_souvenir.index') }}"
-           class="btn btn-sm btn-outline-primary">
-            Lihat Inventaris
-        </a>
-    </div>
-
-    <div class="card-body">
-
-        {{-- RINGKASAN STOK --}}
-        <div class="row g-3 mb-4">
-
-            <div class="col-12 col-md-4">
-                <div class="p-3 rounded bg-label-primary h-100">
-                    <small class="d-block mb-2">
-                        Total Jenis Souvenir
-                    </small>
-                    <h3 class="mb-0">
-                        {{ $totalJenisSouvenir }}
-                    </h3>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-4">
-                <div class="p-3 rounded bg-label-success h-100">
-                    <small class="d-block mb-2">
-                        Jenis Souvenir Tersedia
-                    </small>
-                    <h3 class="mb-0">
-                        {{ $totalSouvenirTersedia }}
-                    </h3>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-4">
-                <div class="p-3 rounded bg-label-danger h-100">
-                    <small class="d-block mb-2">
-                        Jenis Souvenir Habis
-                    </small>
-                    <h3 class="mb-0">
-                        {{ $totalSouvenirHabis }}
-                    </h3>
-                </div>
-            </div>
-
-        </div>
-
-        {{-- TOTAL STOK --}}
-        <div class="mb-4">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="fw-medium">
-                    Total Stok Tersisa
-                </span>
-
-                <h4 class="mb-0 text-primary">
-                    {{ number_format($totalStokSouvenir, 0, ',', '.') }}
-                    <small class="fs-6 text-body-secondary">unit</small>
-                </h4>
-            </div>
-
-            @php
-                $persentaseTersedia = $totalJenisSouvenir > 0
-                    ? ($totalSouvenirTersedia / $totalJenisSouvenir) * 100
-                    : 0;
-            @endphp
-
-            <div class="progress" style="height: 14px;">
-                <div
-                    class="progress-bar bg-success"
-                    role="progressbar"
-                    style="width: {{ $persentaseTersedia }}%;"
-                    aria-valuenow="{{ $persentaseTersedia }}"
-                    aria-valuemin="0"
-                    aria-valuemax="100">
-                </div>
-            </div>
-
-            <small class="text-body-secondary">
-                {{ number_format($persentaseTersedia, 1) }}%
-                jenis souvenir masih memiliki stok
-            </small>
-        </div>
-
-        <hr>
-
-        {{-- KONDISI PERSEDIAAN --}}
-        <h6 class="mb-3">Kondisi Persediaan</h6>
-
-        <div class="d-flex justify-content-between mb-2">
-            <span>
-                <span class="badge bg-label-success me-2">Tersedia</span>
-                {{ $totalSouvenirTersedia }} jenis
-            </span>
-            <span class="fw-medium">
-                {{ number_format($persentaseTersedia, 1) }}%
-            </span>
-        </div>
-
-        <div class="d-flex justify-content-between mb-2">
-            <span>
-                <span class="badge bg-label-danger me-2">Stok Habis</span>
-                {{ $totalSouvenirHabis }} jenis
-            </span>
-            <span class="fw-medium">
-                {{ number_format(100 - $persentaseTersedia, 1) }}%
-            </span>
-        </div>
-
-        <div class="progress" style="height: 12px;">
-            <div
-                class="progress-bar bg-success"
-                style="width: {{ $persentaseTersedia }}%">
-            </div>
-
-            <div
-                class="progress-bar bg-danger"
-                style="width: {{ 100 - $persentaseTersedia }}%">
-            </div>
-        </div>
-
-    </div>
-</div>
-
-
-    {{-- JUDUL BAGIAN --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h5 class="mb-1">Overview</h5>
-            <small class="text-body-secondary">
-                Ringkasan aktivitas dan informasi terkini
-            </small>
-        </div>
-    </div>
-
-    
-{{-- CONTENT PLAN ANALYTICS --}}
-<div class="card border-0 shadow-sm mb-5">
-
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <div>
-            <h5 class="mb-1">Content Plan Analytics</h5>
-            <small class="text-body-secondary">
-                Distribusi konten berdasarkan status
-            </small>
-        </div>
-
-        <span class="badge bg-label-primary">
-            {{ $totalContentPlan }} Total Konten
-        </span>
-    </div>
-
-    <div class="card-body">
-
-        @php
-            $totalKonten = max($totalContentPlan, 1);
-        @endphp
-
-        {{-- DRAFT --}}
-        <div class="mb-4">
-            <div class="d-flex justify-content-between mb-2">
-                <span class="fw-medium">Draft</span>
-                <span class="text-body-secondary">{{ $totalDraft }} Konten</span>
-            </div>
-
-            <div class="progress" style="height: 12px;">
-                <div class="progress-bar bg-secondary"
-                     role="progressbar"
-                     style="width: {{ ($totalDraft / $totalKonten) * 100 }}%">
-                </div>
-            </div>
-        </div>
-
-        {{-- REVIEW --}}
-        <div class="mb-4">
-            <div class="d-flex justify-content-between mb-2">
-                <span class="fw-medium">Review</span>
-                <span class="text-body-secondary">{{ $totalReview }} Konten</span>
-            </div>
-
-            <div class="progress" style="height: 12px;">
-                <div class="progress-bar bg-warning"
-                     role="progressbar"
-                     style="width: {{ ($totalReview / $totalKonten) * 100 }}%">
-                </div>
-            </div>
-        </div>
-
-        {{-- APPROVED --}}
-        <div class="mb-4">
-            <div class="d-flex justify-content-between mb-2">
-                <span class="fw-medium">Approved</span>
-                <span class="text-body-secondary">{{ $totalApproved }} Konten</span>
-            </div>
-
-            <div class="progress" style="height: 12px;">
-                <div class="progress-bar bg-info"
-                     role="progressbar"
-                     style="width: {{ ($totalApproved / $totalKonten) * 100 }}%">
-                </div>
-            </div>
-        </div>
-
-        {{-- PUBLISHED --}}
-        <div>
-            <div class="d-flex justify-content-between mb-2">
-                <span class="fw-medium">Published</span>
-                <span class="text-body-secondary">{{ $totalPublished }} Konten</span>
-            </div>
-
-            <div class="progress" style="height: 12px;">
-                <div class="progress-bar bg-success"
-                     role="progressbar"
-                     style="width: {{ ($totalPublished / $totalKonten) * 100 }}%">
-                </div>
-            </div>
-        </div>
-
-    </div>
-</div>
-
-    <div class="row g-4 align-items-stretch">
-
-        {{-- EMPLOYEE --}}
-        <div class="col-12 col-xl-4">
-            <div class="card h-100 border-0 shadow-sm">
-
-                <div class="card-header border-bottom">
-                    <div class="d-flex align-items-center">
-                        <div class="avatar me-3">
-                            <span class="avatar-initial rounded bg-label-primary">
-                                <i class="bx bx-cake fs-4"></i>
-                            </span>
-                        </div>
-
-                        <div>
-                            <h5 class="mb-1">Employee</h5>
-                            <small class="text-body-secondary">
-                                Upcoming Birthdays
-                            </small>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-body">
-
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <span class="text-body-secondary">
-                            Ulang tahun bulan ini
-                        </span>
-
-                        <span class="badge bg-label-primary">
-                            {{ \Carbon\Carbon::now()->translatedFormat('F') }}
-                        </span>
-                    </div>
-
-                    @forelse ($upcomingBirthdays as $employee)
-
-                        <div class="d-flex align-items-center mb-4">
-
-                            <div class="avatar me-3">
-                                <span class="avatar-initial rounded-circle bg-label-primary">
-                                    {{ strtoupper(substr($employee->nama, 0, 1)) }}
-                                </span>
-                            </div>
-
-                            <div class="flex-grow-1">
-                                <h6 class="mb-1">
-                                    {{ $employee->nama }}
-                                </h6>
-
-                                <small class="text-body-secondary">
-                                    <i class="bx bx-calendar me-1"></i>
-                                    {{ \Carbon\Carbon::parse($employee->tanggal_lahir)->translatedFormat('d F') }}
-                                </small>
-                            </div>
-
-                        </div>
-
-                    @empty
-
-                        <div class="text-center py-5">
-                            <i class="bx bx-calendar-check fs-1 text-muted"></i>
-
-                            <p class="text-body-secondary mt-2 mb-0">
-                                Tidak ada ulang tahun yang tersisa bulan ini.
-                            </p>
-                        </div>
-
-                    @endforelse
-
-                </div>
-            </div>
-        </div>
-
-
-        {{-- SOUVENIR --}}
-        <div class="col-12 col-xl-4">
-            <div class="card h-100 border-0 shadow-sm">
-
-                <div class="card-header border-bottom">
-                    <div class="d-flex align-items-center">
-                        <div class="avatar me-3">
-                            <span class="avatar-initial rounded bg-label-success">
-                                <i class="bx bx-package fs-4"></i>
-                            </span>
-                        </div>
-
-                        <div>
-                            <h5 class="mb-1">Souvenir</h5>
-                            <small class="text-body-secondary">
-                                Inventory Monitoring
-                            </small>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-body d-flex flex-column">
-
-                    <div class="p-3 rounded bg-label-primary mb-3">
-                        <small class="d-block mb-1">
-                            Jenis Souvenir
-                        </small>
-
-                        <h3 class="mb-0">
-                            {{ $totalJenisSouvenir }}
-                        </h3>
-                    </div>
-
-                    <div class="p-3 rounded bg-label-success mb-3">
-                        <small class="d-block mb-1">
-                            Total Stok Tersisa
-                        </small>
-
-                        <h3 class="mb-0">
-                            {{ number_format($totalStokSouvenir, 0, ',', '.') }}
-                        </h3>
-                    </div>
-
-                    <div class="p-3 rounded bg-label-danger mb-4">
-                        <small class="d-block mb-1">
-                            Jenis Souvenir Stok Habis
-                        </small>
-
-                        <h3 class="mb-0">
-                            {{ $totalSouvenirHabis }}
-                        </h3>
-                    </div>
-
-                    <div class="mt-auto">
-                        <a href="{{ route('list_souvenir.index') }}"
-                           class="btn btn-outline-primary w-100">
-                            <i class="bx bx-package me-1"></i>
-                            Lihat Daftar Souvenir
-                        </a>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-
-        {{-- CONTENT PLAN --}}
-        <div class="col-12 col-xl-4">
-            <div class="card h-100 border-0 shadow-sm">
-
-                <div class="card-header border-bottom">
-                    <div class="d-flex align-items-center">
-                        <div class="avatar me-3">
-                            <span class="avatar-initial rounded bg-label-warning">
-                                <i class="bx bx-notepad fs-4"></i>
-                            </span>
-                        </div>
-
-                        <div>
-                            <h5 class="mb-1">Content Plan</h5>
-                            <small class="text-body-secondary">
-                                Content Monitoring
-                            </small>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-body d-flex flex-column">
-
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <span class="text-body-secondary">
-                            Total Konten
-                        </span>
-
-                        <h3 class="mb-0">
-                            {{ $totalContentPlan }}
-                        </h3>
-                    </div>
-
-                    {{-- STATUS CONTENT --}}
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span>
-                            <span class="badge bg-label-secondary me-2">Draft</span>
-                        </span>
-                        <h5 class="mb-0">{{ $totalDraft }}</h5>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span>
-                            <span class="badge bg-label-warning me-2">Review</span>
-                        </span>
-                        <h5 class="mb-0">{{ $totalReview }}</h5>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span>
-                            <span class="badge bg-label-info me-2">Approved</span>
-                        </span>
-                        <h5 class="mb-0">{{ $totalApproved }}</h5>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <span>
-                            <span class="badge bg-label-success me-2">Published</span>
-                        </span>
-                        <h5 class="mb-0">{{ $totalPublished }}</h5>
-                    </div>
-
-                    <hr>
-
-                    {{-- KONTEN TERBARU --}}
-                    <h6 class="mb-3">
-                        <i class="bx bx-time-five me-1"></i>
-                        Konten Terbaru
-                    </h6>
-
-                    @forelse ($contentPlanTerbaru as $konten)
-
-                        <div class="mb-3">
-
-                            <div class="d-flex justify-content-between align-items-start gap-2">
-
-                                <div class="flex-grow-1">
-                                    <p class="mb-1 fw-medium">
-                                        {{ $konten->judul_konten }}
-                                    </p>
-
-                                    <small class="text-body-secondary">
-                                        {{ \Carbon\Carbon::parse($konten->tanggal_upload)->format('d/m/Y') }}
-                                    </small>
-                                </div>
-
-                                <span class="badge
-                                    @if ($konten->status === 'Draft') bg-label-secondary
-                                    @elseif ($konten->status === 'Review') bg-label-warning
-                                    @elseif ($konten->status === 'Approved') bg-label-info
-                                    @elseif ($konten->status === 'Published') bg-label-success
-                                    @else bg-label-secondary
-                                    @endif">
-                                    {{ $konten->status }}
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                    @empty
-
-                        <p class="text-body-secondary">
-                            Belum ada Content Plan.
-                        </p>
-
-                    @endforelse
-
-                    <div class="mt-auto pt-2">
-                        <a href="{{ route('content_plan.index') }}"
-                           class="btn btn-outline-primary w-100">
-                            <i class="bx bx-right-arrow-alt me-1"></i>
-                            Lihat Content Plan
-                        </a>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-    </div>
-</div>
-
+{{-- Breadcrumb di navbar (item setelah "Beranda") --}}
+@section('breadcrumb')
+    <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
 @endsection
 
-@section('page-script')
+{{-- CSS dashboard dimuat lewat entry JS (di-import dari dashboards-analytics.js) --}}
+@section('page-style')
     @vite('resources/assets/js/dashboards-analytics.js')
+@endsection
+
+@section('content')
+
+    @php
+        // Perhitungan tampilan saja; seluruh data berasal dari Controller.
+        $persen = fn($bagian, $total) => $total > 0 ? ($bagian / $total) * 100 : 0;
+        $format1 = fn($angka) => number_format($angka, 1, ',', '.');
+
+        // Tanggal ditampilkan dalam bahasa Indonesia dan zona waktu WIB (hanya untuk tampilan)
+        $sekarang = \Carbon\Carbon::now('Asia/Jakarta')->locale('id');
+
+        $persentaseTersedia = $persen($totalSouvenirTersedia, $totalJenisSouvenir);
+        $persentaseHabis = $totalJenisSouvenir > 0 ? 100 - $persentaseTersedia : 0;
+        $lebarMeter = number_format($persentaseTersedia, 1, '.', ''); // untuk CSS width
+
+        // Persentase gender dihitung dari laki-laki + perempuan (sama dengan tooltip chart)
+        $totalGender = $totalLakiLaki + $totalPerempuan;
+
+        $statusLabels = $distribusiStatusPegawai
+            ->map(fn($s) => $s->status_pegawai ?: 'Belum diisi')
+            ->values()
+            ->all();
+        $statusValues = $distribusiStatusPegawai
+            ->map(fn($s) => (int) $s->total)
+            ->values()
+            ->all();
+        $ringkasanStatus = implode(', ', array_map(
+            fn($label, $i) => $label . ' ' . $statusValues[$i],
+            $statusLabels,
+            array_keys($statusLabels)
+        ));
+
+        $badgeStatus = [
+            'Draft' => 'dash-badge--neutral',
+            'Review' => 'dash-badge--warning',
+            'Approved' => 'dash-badge--info',
+            'Published' => 'dash-badge--success',
+        ];
+    @endphp
+
+    <div class="dash">
+
+        {{-- HEADER --}}
+        <div class="dash-header">
+            <div>
+                <h1 class="dash-title">Dashboard</h1>
+                <p class="dash-subtitle">
+                    Pusat informasi dan pemantauan data pegawai, persediaan souvenir, serta perencanaan konten PLN Batubara
+                    Niaga.
+                </p>
+            </div>
+
+            <div class="dash-date">
+                <i class="bx bx-calendar"></i>
+                {{ $sekarang->translatedFormat('l, d F Y') }}
+            </div>
+        </div>
+
+
+        {{-- KPI UTAMA --}}
+        <div class="row g-3 mb-3 mb-lg-4">
+
+            {{-- Total Pegawai --}}
+            <div class="col-12 col-sm-6 col-lg-4 col-xxl">
+                <a href="{{ route('employee.index') }}" class="card dash-card dash-kpi text-decoration-none text-reset">
+
+                    <div class="dash-kpi__body">
+                        <div class="dash-kpi__top">
+                            <p class="dash-kpi__label">Total Pegawai</p>
+                            <span class="dash-kpi__icon">
+                                <i class="bx bx-group"></i>
+                            </span>
+                        </div>
+
+                        <p class="dash-kpi__value">
+                            {{ number_format($totalEmployee, 0, ',', '.') }}
+                        </p>
+
+                        <div class="dash-kpi__support">
+                            <span class="dash-kpi__stat">
+                                <span class="dash-dot dash-dot--primary"></span>
+                                Laki-laki <strong>{{ $totalLakiLaki }}</strong>
+                            </span>
+
+                            <span class="dash-kpi__stat">
+                                <span class="dash-dot dash-dot--soft"></span>
+                                Perempuan <strong>{{ $totalPerempuan }}</strong>
+                            </span>
+                        </div>
+                    </div>
+
+                </a>
+            </div>
+
+            {{-- Jenis Souvenir --}}
+            <div class="col-12 col-sm-6 col-lg-4 col-xxl">
+                <a href="{{ route('list_souvenir.index') }}"
+                    class="card dash-card dash-kpi text-decoration-none text-reset">
+
+                    <div class="dash-kpi__body">
+                        <div class="dash-kpi__top">
+                            <p class="dash-kpi__label">Jenis Souvenir</p>
+                            <span class="dash-kpi__icon">
+                                <i class="bx bx-gift"></i>
+                            </span>
+                        </div>
+
+                        <p class="dash-kpi__value">
+                            {{ number_format($totalJenisSouvenir, 0, ',', '.') }}
+                        </p>
+
+                        <div class="dash-kpi__support">
+                            <span class="dash-kpi__stat">
+                                <span class="dash-dot dash-dot--success"></span>
+                                Tersedia <strong>{{ $totalSouvenirTersedia }}</strong>
+                            </span>
+
+                            <span class="dash-kpi__stat">
+                                <span class="dash-dot dash-dot--danger"></span>
+                                Habis <strong>{{ $totalSouvenirHabis }}</strong>
+                            </span>
+                        </div>
+                    </div>
+
+                </a>
+            </div>
+
+            {{-- Total Stok Tersisa --}}
+            <div class="col-12 col-sm-6 col-lg-4 col-xxl">
+                <a href="{{ route('monitoring-stok-souvenir.index') }}"
+                    class="card dash-card dash-kpi text-decoration-none text-reset">
+
+                    <div class="dash-kpi__body">
+                        <div class="dash-kpi__top">
+                            <p class="dash-kpi__label">Total Stok Tersisa</p>
+                            <span class="dash-kpi__icon">
+                                <i class="bx bx-store"></i>
+                            </span>
+                        </div>
+
+                        <p class="dash-kpi__value">
+                            {{ number_format($totalStokSouvenir, 0, ',', '.') }}
+                            <span class="dash-kpi__unit">unit</span>
+                        </p>
+
+                        <div class="dash-kpi__support dash-kpi__support--stack">
+                            <div class="dash-meter" role="img"
+                                aria-label="{{ $format1($persentaseTersedia) }}% jenis souvenir tersedia">
+                                <span class="dash-meter__bar" style="width: {{ $lebarMeter }}%;"></span>
+                            </div>
+
+                            <span>
+                                <strong>{{ $format1($persentaseTersedia) }}%</strong>
+                                jenis tersedia
+                            </span>
+                        </div>
+                    </div>
+
+                </a>
+            </div>
+
+            {{-- Total Pengeluaran Souvenir --}}
+            <div class="col-12 col-sm-6 col-lg-4 col-xxl">
+                <a href="{{ route('operationalsouvenir.index') }}"
+                    class="card dash-card dash-kpi text-decoration-none text-reset">
+
+                    <div class="dash-kpi__body">
+                        <div class="dash-kpi__top">
+                            <p class="dash-kpi__label">Total Pengeluaran Souvenir</p>
+                            <span class="dash-kpi__icon">
+                                <i class="bx bx-transfer-alt"></i>
+                            </span>
+                        </div>
+
+                        <p class="dash-kpi__value">
+                            {{ number_format($totalPengeluaranSouvenir, 0, ',', '.') }}
+                            <span class="dash-kpi__unit">unit</span>
+                        </p>
+
+                        <div class="dash-kpi__support">
+                            Total unit souvenir yang telah dikeluarkan
+                        </div>
+                    </div>
+
+                </a>
+            </div>
+
+            {{-- Total Content Plan --}}
+            <div class="col-12 col-sm-6 col-lg-4 col-xxl">
+                <a href="{{ route('content_plan.index') }}" class="card dash-card dash-kpi text-decoration-none text-reset">
+
+                    <div class="dash-kpi__body">
+                        <div class="dash-kpi__top">
+                            <p class="dash-kpi__label">Total Content Plan</p>
+                            <span class="dash-kpi__icon">
+                                <i class="bx bx-notepad"></i>
+                            </span>
+                        </div>
+
+                        <p class="dash-kpi__value">
+                            {{ number_format($totalContentPlan, 0, ',', '.') }}
+                        </p>
+
+                        <div class="dash-kpi__support"
+                            style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px;">
+                            <span class="dash-kpi__stat">
+                                <span class="dash-dot dash-dot--draft"></span>
+                                Draft <strong>{{ $totalDraft }}</strong>
+                            </span>
+
+                            <span class="dash-kpi__stat">
+                                <span class="dash-dot dash-dot--review"></span>
+                                Review <strong>{{ $totalReview }}</strong>
+                            </span>
+
+                            <span class="dash-kpi__stat">
+                                <span class="dash-dot dash-dot--approved"></span>
+                                Approved <strong>{{ $totalApproved }}</strong>
+                            </span>
+
+                            <span class="dash-kpi__stat">
+                                <span class="dash-dot dash-dot--published"></span>
+                                Published <strong>{{ $totalPublished }}</strong>
+                            </span>
+                        </div>
+                    </div>
+
+                </a>
+            </div>
+
+        </div>
+
+
+        {{-- ANALITIK PEGAWAI --}}
+        <div class="row g-3 g-lg-4 mb-3 mb-lg-4">
+
+            <div class="col-12 col-lg-5">
+                <div class="card dash-card">
+                    <div class="dash-card__header">
+                        <div>
+                            <h2 class="dash-card__title">Komposisi Jenis Kelamin</h2>
+                            <p class="dash-card__desc">Seluruh pegawai PLN Batubara Niaga</p>
+                        </div>
+                    </div>
+
+                    <div class="dash-card__body dash-card__body--center">
+                        @if ($totalEmployee > 0)
+                            <div class="dash-split">
+                                <div class="dash-split__chart">
+                                    <div id="employeeGenderChart" class="dash-chart dash-chart--donut" role="img"
+                                        aria-label="Komposisi jenis kelamin: laki-laki {{ $totalLakiLaki }}, perempuan {{ $totalPerempuan }}"
+                                        data-laki-laki="{{ $totalLakiLaki }}" data-perempuan="{{ $totalPerempuan }}"></div>
+                                </div>
+
+                                <div class="dash-split__info">
+                                    <ul class="dash-rows">
+                                        <li>
+                                            <span><span class="dash-dot dash-dot--primary"></span>Laki-laki</span>
+                                            <span><strong>{{ $totalLakiLaki }}</strong>
+                                                ({{ $format1($persen($totalLakiLaki, $totalGender)) }}%)</span>
+                                        </li>
+                                        <li>
+                                            <span><span class="dash-dot dash-dot--soft"></span>Perempuan</span>
+                                            <span><strong>{{ $totalPerempuan }}</strong>
+                                                ({{ $format1($persen($totalPerempuan, $totalGender)) }}%)</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        @else
+                            <div class="dash-empty">
+                                <i class="bx bx-group"></i>
+                                <p>Belum ada data pegawai.</p>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-7">
+                <div class="card dash-card">
+                    <div class="dash-card__header">
+                        <div>
+                            <h2 class="dash-card__title">Distribusi Status Pegawai</h2>
+                            <p class="dash-card__desc">Jumlah pegawai berdasarkan status kepegawaian</p>
+                        </div>
+                        <a href="{{ route('employee.index') }}" class="dash-link">Lihat pegawai</a>
+                    </div>
+
+                    <div class="dash-card__body dash-card__body--center">
+                        @if (count($statusValues) > 0)
+                            <div id="employeeStatusChart" class="dash-chart" role="img"
+                                aria-label="Distribusi status pegawai: {{ $ringkasanStatus }}"
+                                data-labels="{{ json_encode($statusLabels) }}" data-values="{{ json_encode($statusValues) }}">
+                            </div>
+                        @else
+                            <div class="dash-empty">
+                                <i class="bx bx-group"></i>
+                                <p>Belum ada data status pegawai.</p>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        {{-- MONITORING SOUVENIR DAN CONTENT PLAN --}}
+        <div class="row g-3 g-lg-4 mb-3 mb-lg-4">
+
+            <div class="col-12 col-lg-6">
+                <div class="card dash-card">
+                    <div class="dash-card__header">
+                        <div>
+                            <h2 class="dash-card__title">Persediaan Souvenir</h2>
+                            <p class="dash-card__desc">Kondisi stok berdasarkan jenis souvenir</p>
+                        </div>
+                        <a href="{{ route('list_souvenir.index') }}" class="dash-link">Lihat inventaris</a>
+                    </div>
+
+                    <div class="dash-card__body dash-card__body--center">
+                        @if ($totalJenisSouvenir > 0)
+                            <div class="dash-split">
+                                <div class="dash-split__chart">
+                                    <div id="souvenirStockChart" class="dash-chart dash-chart--donut" role="img"
+                                        aria-label="Persediaan souvenir: {{ $totalSouvenirTersedia }} jenis tersedia, {{ $totalSouvenirHabis }} jenis habis"
+                                        data-tersedia="{{ $totalSouvenirTersedia }}" data-habis="{{ $totalSouvenirHabis }}">
+                                    </div>
+                                </div>
+
+                                <div class="dash-split__info">
+                                    <ul class="dash-rows">
+                                        <li>
+                                            <span class="dash-badge dash-badge--success">Tersedia</span>
+                                            <span><strong>{{ $totalSouvenirTersedia }}</strong> jenis
+                                                ({{ $format1($persentaseTersedia) }}%)</span>
+                                        </li>
+                                        <li>
+                                            <span class="dash-badge dash-badge--danger">Stok habis</span>
+                                            <span><strong>{{ $totalSouvenirHabis }}</strong> jenis
+                                                ({{ $format1($persentaseHabis) }}%)</span>
+                                        </li>
+                                        <li>
+                                            <span>Total jenis souvenir</span>
+                                            <strong>{{ $totalJenisSouvenir }}</strong>
+                                        </li>
+                                        <li>
+                                            <span>Total stok tersisa</span>
+                                            <strong>{{ number_format($totalStokSouvenir, 0, ',', '.') }} unit</strong>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        @else
+                            <div class="dash-empty">
+                                <i class="bx bx-package"></i>
+                                <p>Belum ada data souvenir.</p>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <div class="card dash-card">
+                    <div class="dash-card__header">
+                        <div>
+                            <h2 class="dash-card__title">Content Plan per Status</h2>
+                            <p class="dash-card__desc">Distribusi konten berdasarkan status</p>
+                        </div>
+                        <span class="dash-badge dash-badge--primary">{{ $totalContentPlan }} Total Konten</span>
+                    </div>
+
+                    <div class="dash-card__body dash-card__body--center">
+                        @if ($totalContentPlan > 0)
+                            <div id="contentPlanStatusChart" class="dash-chart" role="img"
+                                aria-label="Content plan per status: draft {{ $totalDraft }}, review {{ $totalReview }}, approved {{ $totalApproved }}, published {{ $totalPublished }}"
+                                data-draft="{{ $totalDraft }}" data-review="{{ $totalReview }}"
+                                data-approved="{{ $totalApproved }}" data-published="{{ $totalPublished }}"></div>
+                        @else
+                            <div class="dash-empty">
+                                <i class="bx bx-notepad"></i>
+                                <p>Belum ada Content Plan.</p>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        {{-- AKTIVITAS TERBARU --}}
+        <div class="row g-3 g-lg-4">
+
+            <div class="col-12 col-lg-7">
+                <div class="card dash-card">
+                    <div class="dash-card__header">
+                        <div>
+                            <h2 class="dash-card__title">Content Plan Terbaru</h2>
+                            <p class="dash-card__desc">Konten yang terakhir dijadwalkan</p>
+                        </div>
+                        <a href="{{ route('content_plan.index') }}" class="dash-link">Lihat semua</a>
+                    </div>
+
+                    @if ($contentPlanTerbaru->count() > 0)
+                        <div class="table-responsive">
+                            <table class="dash-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Judul Konten</th>
+                                        <th scope="col" class="d-none d-md-table-cell">Jenis</th>
+                                        <th scope="col">Tanggal</th>
+                                        <th scope="col">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($contentPlanTerbaru as $konten)
+                                        <tr>
+                                            <td class="fw-medium">{{ $konten->judul_konten }}</td>
+                                            <td class="d-none d-md-table-cell dash-table__muted">{{ $konten->jenis_konten }}</td>
+                                            <td class="dash-table__muted">
+                                                {{ \Carbon\Carbon::parse($konten->tanggal_upload)->format('d/m/Y') }}
+                                            </td>
+                                            <td>
+                                                <span
+                                                    class="dash-badge {{ $badgeStatus[$konten->status] ?? 'dash-badge--neutral' }}">
+                                                    {{ $konten->status }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @else
+                        <div class="dash-empty">
+                            <i class="bx bx-notepad"></i>
+                            <p>Belum ada Content Plan.</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <div class="card dash-card">
+                    <div class="dash-card__header">
+                        <div>
+                            <h2 class="dash-card__title">Ulang Tahun Pegawai</h2>
+                            <p class="dash-card__desc">Sisa bulan ini</p>
+                        </div>
+                        <span class="dash-badge dash-badge--primary">
+                            {{ $sekarang->translatedFormat('F') }}
+                        </span>
+                    </div>
+
+                    @if ($upcomingBirthdays->count() > 0)
+                        <ul class="dash-people">
+                            @foreach ($upcomingBirthdays as $employee)
+                                @php $tglLahir = \Carbon\Carbon::parse($employee->tanggal_lahir)->locale('id'); @endphp
+                                <li>
+                                    <span class="dash-avatar">{{ strtoupper(substr($employee->nama, 0, 1)) }}</span>
+
+                                    <div class="dash-person">
+                                        <p class="dash-person__name">{{ $employee->nama }}</p>
+                                        <p class="dash-person__meta">
+                                            <i class="bx bx-calendar me-1"></i>{{ $tglLahir->translatedFormat('d F') }}
+                                        </p>
+                                    </div>
+
+                                    @if ($tglLahir->isBirthday($sekarang))
+                                        <span class="dash-badge dash-badge--primary">Hari ini</span>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <div class="dash-empty">
+                            <i class="bx bx-calendar-check"></i>
+                            <p>Tidak ada ulang tahun yang tersisa bulan ini.</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
 @endsection

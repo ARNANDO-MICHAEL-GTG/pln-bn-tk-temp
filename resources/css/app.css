@@ -1,0 +1,219 @@
+/* ==========================================================
+   Global Search (navbar)
+   ========================================================== */
+
+.gs-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: 1rem;
+}
+
+.gs-input-group {
+  display: flex;
+  align-items: center;
+  width: 17rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #d9dee3;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.gs-input-group i {
+  color: #697a8d;
+  margin-right: 0.4rem;
+}
+
+.gs-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 0.875rem;
+}
+
+.gs-input:focus {
+  outline: none;
+}
+
+.gs-input-group:focus-within {
+  border-color: #1f5fa8;
+  box-shadow: 0 0 0 0.15rem rgba(31, 95, 168, 0.15);
+}
+
+.gs-kbd {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid #d9dee3;
+  border-radius: 0.3rem;
+  font-size: 0.7rem;
+  color: #697a8d;
+  white-space: nowrap;
+}
+
+.gs-toggle {
+  display: none;
+  background: transparent;
+  border: 0;
+  padding: 0.35rem;
+  color: #697a8d;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.gs-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  right: auto;
+  width: 26rem;
+  max-width: calc(100vw - 2rem);
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 0.5rem 0;
+  border: 1px solid #d9dee3;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 0.5rem 1.25rem rgba(31, 41, 55, 0.15);
+}
+
+.gs-panel[hidden] {
+  display: none;
+}
+
+.gs-section + .gs-section {
+  border-top: 1px solid #eef0f3;
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+}
+
+.gs-section-title {
+  padding: 0.25rem 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1f5fa8;
+}
+
+.gs-item,
+.gs-more {
+  display: block;
+  padding: 0.45rem 0.9rem;
+  color: #384551;
+  text-decoration: none;
+}
+
+.gs-item:hover,
+.gs-item:focus,
+.gs-item.gs-active,
+.gs-more:hover,
+.gs-more:focus,
+.gs-more.gs-active {
+  background: #f0f5fb;
+  color: #1f5fa8;
+  outline: none;
+}
+
+.gs-item-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gs-item-subtitle {
+  font-size: 0.78rem;
+  color: #697a8d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gs-more {
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.gs-message {
+  padding: 0.75rem 0.9rem;
+  font-size: 0.875rem;
+  color: #697a8d;
+  overflow-wrap: anywhere;
+}
+
+/* ----- Mobile (di bawah 768 px) ----- */
+@media (max-width: 767.98px) {
+  .gs-wrap {
+    margin-right: 0.5rem;
+  }
+
+  .gs-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .gs-input-group,
+  .gs-kbd {
+    display: none;
+  }
+
+  .gs-wrap.gs-mobile-open {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1060;
+    margin: 0;
+    padding: 0.6rem 1rem;
+    background: #fff;
+    box-shadow: 0 0.25rem 0.75rem rgba(31, 41, 55, 0.12);
+  }
+
+  .gs-wrap.gs-mobile-open .gs-input-group {
+    display: flex;
+    flex: 1;
+    width: auto;
+  }
+
+  .gs-wrap.gs-mobile-open .gs-panel {
+    position: fixed;
+    top: 4.2rem;
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+    max-width: none;
+    max-height: calc(100vh - 5rem);
+  }
+
+  .gs-wrap.gs-mobile-open .gs-toggle {
+    margin-left: 0.25rem;
+  }
+}
+
+/* Ukuran dan posisi badge notifikasi navbar */
+.account-notification-badge {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px !important;
+    line-height: 1;
+    border-radius: 50%;
+
+    /* Penyesuaian posisi */
+    top: 10px !important;
+    left: calc(100% - 10px) !important;
+    transform: translate(-50%, -50%) !important;
+}
+
+.account-notification-badge[hidden] {
+    display: none !important;
+}

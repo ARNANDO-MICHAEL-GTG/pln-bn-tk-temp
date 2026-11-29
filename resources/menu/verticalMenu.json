@@ -1,18 +1,10 @@
-
 {
   "menu": [
     {
       "url": "/dashboard",
-      "name": "Dashboards",
+      "name": "Dashboard",
       "icon": "menu-icon icon-base bx bx-home-smile",
-      "slug": "dashboard",
-      "submenu": [
-        {
-          "url": "/dashboard",
-          "name": "Analytics",
-          "slug": "dashboard-analytics"
-        }
-      ]
+      "slug": "dashboard"
     },
     {
       "name": "Employee",

@@ -5,9 +5,9 @@ namespace App\Http\Controllers\dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\ListSouvenirModel;
 use App\Models\ContentPlanModel;
+use App\Models\OperationalSouvenirModel;
 use App\Models\employeeModel;
 use Carbon\Carbon;
-
 class Analytics extends Controller
 {
     public function index()
@@ -30,6 +30,8 @@ class Analytics extends Controller
 
         $totalStokSouvenir = (int) ListSouvenirModel::sum('sisa');
 
+        $totalPengeluaranSouvenir = (int) OperationalSouvenirModel::sum('jumlah');
+
         $totalSouvenirHabis = ListSouvenirModel::where('sisa', '<=', 0)->count();
 
         $totalSouvenirTersedia = ListSouvenirModel::where('sisa', '>', 0)->count();
@@ -43,7 +45,7 @@ class Analytics extends Controller
         $totalApproved = ContentPlanModel::where('status', 'Approved')->count();
 
         $totalPublished = ContentPlanModel::where('status', 'Published')->count();
-        
+
         $contentPlanTerbaru = ContentPlanModel::orderByDesc('tanggal_upload')
             ->orderByDesc('time_upload')
             ->take(5)
@@ -66,25 +68,26 @@ class Analytics extends Controller
             ->values();
 
         return view(
-    'content.dashboard.dashboards-analytics',
-    compact(
-        'upcomingBirthdays',
-        'totalEmployee',
-        'totalLakiLaki',
-        'totalPerempuan',
-        'distribusiStatusPegawai',
-        'totalJenisSouvenir',
-        'totalStokSouvenir',
-        'totalSouvenirHabis',
-        'totalSouvenirTersedia',
-        'totalContentPlan',
-        'totalDraft',
-        'totalReview',
-        'totalApproved',
-        'totalPublished',
-        'contentPlanTerbaru',                 
-    )
-);
+            'content.dashboard.dashboards-analytics',
+            compact(
+                'upcomingBirthdays',
+                'totalEmployee',
+                'totalLakiLaki',
+                'totalPerempuan',
+                'distribusiStatusPegawai',
+                'totalJenisSouvenir',
+                'totalStokSouvenir',
+                'totalSouvenirHabis',
+                'totalSouvenirTersedia',
+                'totalPengeluaranSouvenir',
+                'totalContentPlan',
+                'totalDraft',
+                'totalReview',
+                'totalApproved',
+                'totalPublished',
+                'contentPlanTerbaru',
+            )
+        );
 
     }
 }

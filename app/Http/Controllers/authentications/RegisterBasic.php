@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class RegisterBasic extends Controller
@@ -25,16 +24,15 @@ class RegisterBasic extends Controller
             'terms' => ['accepted'],
         ]);
 
-        $user = User::create([
+        User::create([
             'name' => $validated['username'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'role' => 'user',
+            'account_status' => 'pending',
         ]);
 
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return redirect()->intended('/content_plan')
-            ->with('success', 'Registrasi berhasil.');
+        return redirect()->route('employee-login')
+            ->with('status', 'Pendaftaran berhasil. Silakan tunggu persetujuan Admin sebelum login.');
     }
 }

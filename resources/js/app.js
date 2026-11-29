@@ -1,4 +1,6 @@
 import './bootstrap';
+import './global-search';
+import './account-notifications';
 /*
   Add custom scripts here
 */

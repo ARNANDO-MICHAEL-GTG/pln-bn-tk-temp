@@ -14,88 +14,133 @@
 
         <div class="card-body">
 
+            {{-- Pesan error validasi --}}
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <strong>Terjadi kesalahan!</strong>
+                    <ul class="mb-0 mt-2">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <form action="{{ route('operationalsouvenir.update', $data->id) }}" method="POST">
                 @csrf
                 @method('PUT')
 
+                {{-- Tanggal --}}
                 <div class="mb-3">
                     <label class="form-label">Tanggal</label>
 
-                    <input 
+                    <input
                         type="date"
                         name="tanggal"
-                        class="form-control"
-                        value="{{ $data->tanggal }}"
+                        class="form-control @error('tanggal') is-invalid @enderror"
+                        value="{{ old('tanggal', $data->tanggal) }}"
+                        required
                     >
+
+                    @error('tanggal')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
+                {{-- Pemohon --}}
                 <div class="mb-3">
                     <label class="form-label">Pemohon</label>
 
-                    <select name="employee_id" class="form-control">
+                    <select
+                        name="employee_id"
+                        class="form-control @error('employee_id') is-invalid @enderror"
+                        required
+                    >
+                        <option value="">-- Pilih Pemohon --</option>
 
                         @foreach($employees as $employee)
-
-                            <option 
+                            <option
                                 value="{{ $employee->id }}"
-                                {{ $data->employee_id == $employee->id ? 'selected' : '' }}
+                                {{ old('employee_id', $data->employee_id) == $employee->id ? 'selected' : '' }}
                             >
                                 {{ $employee->nama }}
                             </option>
-
                         @endforeach
-
                     </select>
+
+                    @error('employee_id')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
+                {{-- Keperluan --}}
                 <div class="mb-3">
                     <label class="form-label">Keperluan</label>
 
-                    <textarea 
+                    <textarea
                         name="keperluan"
-                        class="form-control"
+                        class="form-control @error('keperluan') is-invalid @enderror"
                         rows="3"
-                    >{{ $data->keperluan }}</textarea>
+                        required
+                    >{{ old('keperluan', $data->keperluan) }}</textarea>
+
+                    @error('keperluan')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
+                {{-- Souvenir --}}
                 <div class="mb-3">
                     <label class="form-label">Jenis Souvenir</label>
 
-                    <select name="souvenir_id" class="form-control">
+                    <select
+                        name="souvenir_id"
+                        class="form-control @error('souvenir_id') is-invalid @enderror"
+                        required
+                    >
+                        <option value="">-- Pilih Souvenir --</option>
 
                         @foreach($souvenirs as $souvenir)
-
-                            <option 
+                            <option
                                 value="{{ $souvenir->id }}"
-                                {{ $data->souvenir_id == $souvenir->id ? 'selected' : '' }}
+                                {{ old('souvenir_id', $data->souvenir_id) == $souvenir->id ? 'selected' : '' }}
                             >
                                 {{ $souvenir->nama_souvenir }}
                                 (Sisa: {{ $souvenir->sisa }})
                             </option>
-
                         @endforeach
-
                     </select>
+
+                    @error('souvenir_id')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
+                {{-- Jumlah --}}
                 <div class="mb-3">
                     <label class="form-label">Jumlah</label>
 
-                    <input 
+                    <input
                         type="number"
                         name="jumlah"
-                        class="form-control"
-                        value="{{ $data->jumlah }}"
+                        min="1"
+                        step="1"
+                        class="form-control @error('jumlah') is-invalid @enderror"
+                        value="{{ old('jumlah', $data->jumlah) }}"
+                        required
                     >
+
+                    @error('jumlah')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
-                <button type="submit"
-                    class="btn btn-primary">
+                <button type="submit" class="btn btn-primary">
                     Update
                 </button>
 
                 <a href="{{ route('operationalsouvenir.index') }}"
-                    class="btn btn-secondary">
+                   class="btn btn-secondary">
                     Cancel
                 </a>
 

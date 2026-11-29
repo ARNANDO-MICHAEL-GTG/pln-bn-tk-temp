@@ -4,266 +4,224 @@
 
 @section('content')
 
-<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="container-xxl flex-grow-1 container-p-y">
 
-    <div class="card">
+        <div class="card">
 
-        <div class="card-header">
-            <h4>Create Content Plan</h4>
-        </div>
+            <div class="card-header">
+                <h4>Create Content Plan</h4>
+            </div>
 
-        <div class="card-body">
+            <div class="card-body">
 
-            {{-- ERROR VALIDASI --}}
-            @if ($errors->any())
+                {{-- ERROR VALIDASI --}}
+                @if ($errors->any())
 
-                <div class="alert alert-danger">
+                    <div class="alert alert-danger">
 
-                    <strong>Data belum dapat disimpan:</strong>
+                        <strong>Data belum dapat disimpan:</strong>
 
-                    <ul class="mb-0 mt-2">
+                        <ul class="mb-0 mt-2">
 
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
 
-                    </ul>
+                        </ul>
 
-                </div>
+                    </div>
 
-            @endif
+                @endif
 
 
-            {{-- FORM --}}
-            <form action="{{ route('content_plan.store') }}"
-                method="POST">
+                {{-- FORM --}}
+                <form action="{{ route('content_plan.store') }}" method="POST">
 
-                @csrf
+                    @csrf
 
 
-                {{-- TANGGAL UPLOAD --}}
-                <div class="mb-3">
+                    {{-- TANGGAL UPLOAD --}}
+                    <div class="mb-3">
 
-                    <label for="tanggal_upload"
-                        class="form-label">
+                        <label for="tanggal_upload" class="form-label">
 
-                        Tanggal Upload
+                            Tanggal Upload
 
-                    </label>
+                        </label>
 
-                    <input type="date"
-                        name="tanggal_upload"
-                        id="tanggal_upload"
-                        class="form-control"
-                        value="{{ old('tanggal_upload') }}">
+                        <input type="date" name="tanggal_upload" id="tanggal_upload" class="form-control"
+                            value="{{ old('tanggal_upload') }}" required>
 
-                </div>
+                    </div>
 
 
-                {{-- TIME UPLOAD --}}
-                <div class="mb-3">
+                    {{-- TIME UPLOAD --}}
+                    <div class="mb-3">
 
-                    <label for="time_upload"
-                        class="form-label">
+                        <label for="time_upload" class="form-label">
 
-                        Time Upload
+                            Time Upload
 
-                    </label>
+                        </label>
 
-                    <input type="time"
-                        name="time_upload"
-                        id="time_upload"
-                        class="form-control"
-                        value="{{ old('time_upload') }}">
+                        <input type="time" name="time_upload" id="time_upload" class="form-control"
+                            value="{{ old('time_upload') }}" required>
 
-                </div>
+                    </div>
 
 
-                {{-- JENIS KONTEN --}}
-                <div class="mb-3">
+                    {{-- JENIS KONTEN --}}
+                    <div class="mb-3">
 
-                    <label for="jenis_konten"
-                        class="form-label">
+                        <label for="jenis_konten" class="form-label">
 
-                        Jenis Konten
+                            Jenis Konten
 
-                    </label>
+                        </label>
 
-                    <select name="jenis_konten"
-                        id="jenis_konten"
-                        class="form-control">
+                        <select name="jenis_konten" id="jenis_konten" class="form-control" required>
 
-                        <option value="Single"
-                            {{ old('jenis_konten') == 'Single' ? 'selected' : '' }}>
+                            <option value="" disabled {{ old('jenis_konten') ? '' : 'selected' }}>
+                                -- Pilih Jenis Konten --
+                            </option>
 
-                            Single
+                            <option value="Single" {{ old('jenis_konten') == 'Single' ? 'selected' : '' }}>
+                                Single
+                            </option>
 
-                        </option>
+                            <option value="Carousel" {{ old('jenis_konten') == 'Carousel' ? 'selected' : '' }}>
+                                Carousel
+                            </option>
 
-                        <option value="Carousel"
-    {{ old('jenis_konten') == 'Carousel' ? 'selected' : '' }}>
+                        </select>
 
-    Carousel
+                    </div>
 
-</option>
 
-                    </select>
+                    {{-- JUDUL KONTEN --}}
+                    <div class="mb-3">
 
-                </div>
+                        <label for="judul_konten" class="form-label">
 
+                            Judul Konten
 
-                {{-- JUDUL KONTEN --}}
-                <div class="mb-3">
+                        </label>
 
-                    <label for="judul_konten"
-                        class="form-label">
+                        <input type="text" name="judul_konten" id="judul_konten" class="form-control"
+                            value="{{ old('judul_konten') }}" maxlength="255" required>
 
-                        Judul Konten
+                    </div>
 
-                    </label>
 
-                    <input type="text"
-                        name="judul_konten"
-                        id="judul_konten"
-                        class="form-control"
-                        value="{{ old('judul_konten') }}">
+                    {{-- BRIEF --}}
+                    <div class="mb-3">
 
-                </div>
+                        <label for="brief" class="form-label">
 
+                            Brief
 
-                {{-- BRIEF --}}
-                <div class="mb-3">
+                        </label>
 
-                    <label for="brief"
-                        class="form-label">
+                        <textarea name="brief" id="brief" class="form-control" rows="4" maxlength="5000"
+                            required>{{ old('brief') }}</textarea>
 
-                        Brief
+                    </div>
 
-                    </label>
 
-                    <input type="text"
-                        name="brief"
-                        id="brief"
-                        class="form-control"
-                        value="{{ old('brief') }}">
+                    {{-- LINK DRAFT --}}
+                    <div class="mb-3">
 
-                </div>
+                        <label for="link_draft" class="form-label">
 
+                            Link Draft
 
-                {{-- LINK DRAFT --}}
-                <div class="mb-3">
+                        </label>
 
-                    <label for="link_draft"
-                        class="form-label">
+                        <input type="url" name="link_draft" id="link_draft" class="form-control"
+                            value="{{ old('link_draft') }}" maxlength="255" required>
 
-                        Link Draft
+                    </div>
 
-                    </label>
 
-                    <input type="text"
-                        name="link_draft"
-                        id="link_draft"
-                        class="form-control"
-                        value="{{ old('link_draft') }}">
+                    {{-- CAPTION --}}
+                    <div class="mb-3">
 
-                </div>
+                        <label for="caption" class="form-label">
 
+                            Caption
 
-                {{-- CAPTION --}}
-                <div class="mb-3">
+                        </label>
 
-                    <label for="caption"
-                        class="form-label">
+                        <textarea name="caption" id="caption" class="form-control" rows="4"
+                            maxlength="5000">{{ old('caption') }}</textarea>
 
-                        Caption
+                    </div>
 
-                    </label>
 
-                    <textarea name="caption"
-                        id="caption"
-                        class="form-control">{{ old('caption') }}</textarea>
+                    {{-- FEEDBACK --}}
+                    <div class="mb-3">
 
-                </div>
+                        <label for="feedback" class="form-label">
 
+                            Feedback
 
-                {{-- FEEDBACK --}}
-                <div class="mb-3">
+                        </label>
 
-                    <label for="feedback"
-                        class="form-label">
+                        <textarea name="feedback" id="feedback" class="form-control" rows="4" maxlength="5000"
+                            required>{{ old('feedback') }}</textarea>
 
-                        Feedback
+                    </div>
 
-                    </label>
 
-                    <textarea name="feedback"
-                        id="feedback"
-                        class="form-control">{{ old('feedback') }}</textarea>
+                    {{-- STATUS --}}
+                    <div class="mb-3">
 
-                </div>
+                        <label for="status" class="form-label">
 
+                            Status
 
-                {{-- STATUS --}}
-                <div class="mb-3">
+                        </label>
 
-                    <label for="status"
-                        class="form-label">
+                        <select name="status" id="status" class="form-control" required>
 
-                        Status
+                            <option value="" disabled {{ old('status') ? '' : 'selected' }}>
+                                -- Pilih Status --
+                            </option>
 
-                    </label>
+                            <option value="Draft" {{ old('status') == 'Draft' ? 'selected' : '' }}>
+                                Draft
+                            </option>
 
-                    <select name="status"
-                        id="status"
-                        class="form-control">
+                            <option value="Review" {{ old('status') == 'Review' ? 'selected' : '' }}>
+                                Review
+                            </option>
 
-                        <option value="Draft"
-                            {{ old('status') == 'Draft' ? 'selected' : '' }}>
+                            <option value="Approved" {{ old('status') == 'Approved' ? 'selected' : '' }}>
+                                Approved
+                            </option>
 
-                            Draft
+                            <option value="Published" {{ old('status') == 'Published' ? 'selected' : '' }}>
+                                Published
+                            </option>
 
-                        </option>
+                        </select>
 
-                        <option value="Review"
-                            {{ old('status') == 'Review' ? 'selected' : '' }}>
+                    </div>
 
-                            Review
 
-                        </option>
+                    {{-- TOMBOL SAVE --}}
+                    <button type="submit" class="btn btn-primary">
 
-                        <option value="Approved"
-                            {{ old('status') == 'Approved' ? 'selected' : '' }}>
+                        Save
 
-                            Approved
+                    </button>
 
-                        </option>
+                </form>
 
-                        <option value="Published"
-                            {{ old('status') == 'Published' ? 'selected' : '' }}>
-
-                            Published
-
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                {{-- TOMBOL SAVE --}}
-                <button type="submit"
-                    class="btn btn-primary">
-
-                    Save
-
-                </button>
-
-            </form>
+            </div>
 
         </div>
 
     </div>
-
-</div>
 
 @endsection

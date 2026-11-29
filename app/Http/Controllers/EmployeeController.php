@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\employeeModel;
+use App\Models\OperationalSouvenirModel;
 use Illuminate\Http\Request;
+
 
 class EmployeeController extends Controller
 {
@@ -66,7 +68,22 @@ class EmployeeController extends Controller
 
     public function destroy($id)
     {
-        employeeModel::destroy($id);
+        $data = employeeModel::findOrFail($id);
+
+        // Periksa apakah pegawai memiliki riwayat operasional
+        $memilikiRiwayat = OperationalSouvenirModel::where(
+            'employee_id',
+            $id
+        )->exists();
+
+        if ($memilikiRiwayat) {
+            return back()->with(
+                'error',
+                'Pegawai tidak dapat dihapus karena masih memiliki riwayat operasional.'
+            );
+        }
+
+        $data->delete();
 
         return redirect()->route('employee.index')
             ->with('success', 'Data pegawai berhasil dihapus.');

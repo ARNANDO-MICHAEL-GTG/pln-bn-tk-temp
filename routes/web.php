@@ -9,6 +9,7 @@ use App\Http\Controllers\dashboard\Analytics;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\extended_ui\PerfectScrollbar;
 use App\Http\Controllers\extended_ui\TextDivider;
+use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\form_elements\BasicInput;
 use App\Http\Controllers\form_elements\InputGroups;
 use App\Http\Controllers\form_layouts\HorizontalForm;
@@ -20,6 +21,7 @@ use App\Http\Controllers\layouts\Fluid;
 use App\Http\Controllers\layouts\WithoutMenu;
 use App\Http\Controllers\layouts\WithoutNavbar;
 use App\Http\Controllers\ListSouvenirController;
+use App\Http\Controllers\MonitoringStokSouvenirController;
 use App\Http\Controllers\OperationalSouvenirController;
 use App\Http\Controllers\pages\AccountSettingsAccount;
 use App\Http\Controllers\pages\AccountSettingsConnections;
@@ -47,6 +49,9 @@ use App\Http\Controllers\user_interface\TabsPills;
 use App\Http\Controllers\user_interface\Toasts;
 use App\Http\Controllers\user_interface\TooltipsPopovers;
 use App\Http\Controllers\user_interface\Typography;
+use App\Http\Controllers\Admin\AccountApprovalController;
+use App\Http\Controllers\Admin\AdminManagementController;
+use App\Http\Controllers\BirthdayNotificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LoginBasic::class, 'index'])
@@ -54,11 +59,19 @@ Route::get('/', [LoginBasic::class, 'index'])
     ->name('home');
 
 Route::middleware('guest')->group(function () {
-    // authentication
-    Route::get('/auth/login-basic', [LoginBasic::class, 'index'])
+
+    // Login Karyawan
+    Route::get('/login-karyawan', [LoginBasic::class, 'employeeIndex'])
+        ->name('employee-login');
+
+    Route::post('/login-karyawan', [LoginBasic::class, 'employeeLogin'])
+        ->name('employee-login.store');
+
+    // Login Admin
+    Route::get('/login-admin', [LoginBasic::class, 'index'])
         ->name('auth-login-basic');
 
-    Route::post('/auth/login-basic', [LoginBasic::class, 'login'])
+    Route::post('/login-admin', [LoginBasic::class, 'login'])
         ->name('auth-login-basic.store');
 
     Route::get('/auth/register-basic', [RegisterBasic::class, 'index'])
@@ -82,19 +95,92 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+
+    // Notifikasi ulang tahun untuk Admin dan Karyawan
+    Route::get('/notifications/birthdays', [BirthdayNotificationController::class, 'index'])
+        ->name('notifications.birthdays');
+
+    // Admin - Persetujuan Akun Karyawan
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/admin/account-approval', [AccountApprovalController::class, 'index'])
+            ->name('admin.account-approval.index');
+
+        Route::get('/admin/account-approval/notifications', [AccountApprovalController::class, 'notifications'])
+            ->name('admin.account-approval.notifications');
+
+        Route::patch('/admin/account-approval/{id}/approve', [AccountApprovalController::class, 'approve'])
+            ->name('admin.account-approval.approve');
+
+        Route::patch('/admin/account-approval/{id}/reject', [AccountApprovalController::class, 'reject'])
+            ->name('admin.account-approval.reject');
+
+        Route::delete('/admin/account-approval/{id}/delete', [AccountApprovalController::class, 'delete'])
+            ->name('admin.account-approval.delete');
+
+        // Manajemen Akun Admin
+        Route::get('/admin/management', [AdminManagementController::class, 'index'])
+            ->name('admin.management.index');
+
+        Route::post('/admin/management', [AdminManagementController::class, 'store'])
+            ->name('admin.management.store');
+
+        Route::patch('/admin/management/{id}/promote', [AdminManagementController::class, 'promote'])
+            ->name('admin.management.promote');
+
+        Route::patch('/admin/management/{id}/demote', [AdminManagementController::class, 'demote'])
+            ->name('admin.management.demote');
+
+        Route::delete('/admin/management/{id}', [AdminManagementController::class, 'destroy'])
+            ->name('admin.management.destroy');
+
+        // CRUD Employee - khusus Admin
+        Route::resource('employee', EmployeeController::class)
+            ->except(['index', 'show']);
+
+        // CRUD Content Plan - khusus Admin
+        Route::resource('content_plan', ContentPlanController::class)
+            ->except(['index', 'show']);
+
+        // CRUD List Souvenir - khusus Admin
+        Route::resource('list_souvenir', ListSouvenirController::class)
+            ->except(['index', 'show']);
+
+        // CRUD Operational Souvenir - khusus Admin
+        Route::resource('operationalsouvenir', OperationalSouvenirController::class)
+            ->except(['index', 'show']);
+    });
+
     // logout
     Route::post('/auth/logout', [LoginBasic::class, 'logout'])
         ->name('auth-logout');
+
+    // global search (read-only, throttle 60 permintaan per menit)
+    Route::get('/global-search', [GlobalSearchController::class, 'search'])
+        ->middleware('throttle:60,1')
+        ->name('global-search');
 
     // dashboard
     Route::get('/dashboard', [Analytics::class, 'index'])
         ->name('dashboard-analytics');
 
-    // main resources
-    Route::resource('employee', EmployeeController::class);
-    Route::resource('content_plan', ContentPlanController::class);
-    Route::resource('list_souvenir', ListSouvenirController::class);
-    Route::resource('operationalsouvenir', OperationalSouvenirController::class);
+    // Main resources - dapat diakses Admin dan Karyawan untuk melihat data
+    Route::resource('employee', EmployeeController::class)
+        ->only(['index', 'show']);
+
+    Route::resource('content_plan', ContentPlanController::class)
+        ->only(['index', 'show']);
+
+    Route::resource('list_souvenir', ListSouvenirController::class)
+        ->only(['index', 'show']);
+
+    // Monitoring Stok Souvenir - dapat diakses Admin dan Karyawan
+    Route::get('/monitoring-stok-souvenir', [MonitoringStokSouvenirController::class, 'index'])
+        ->name('monitoring-stok-souvenir.index');
+
+    Route::resource('operationalsouvenir', OperationalSouvenirController::class)
+        ->only(['index', 'show']);
+
+    // Produk Hukum - TIDAK DIUBAH
     Route::resource('keputusandireksi', KeputusanDireksiController::class);
 
     // layout
